@@ -28,7 +28,7 @@ export function compareCatalog(entries: readonly CatalogEntry[], request: unknow
   if (!Number.isFinite(now)||!isObject(request)||
       Object.keys(request).some(k=>!['scope','capabilityIds','profileIds','allowEmulated'].includes(k)))
     throw new Error('invalid comparison request');
-  const capabilities=request.capabilityIds??ids;
+  const capabilities=request.capabilityIds===undefined?ids:request.capabilityIds;
   if (!list(capabilities,v=>typeof v==='string'&&ids.includes(v),ids.length)||capabilities.length===0)
     throw new Error('invalid capability IDs');
   if (request.profileIds!==undefined&&!list(request.profileIds,opaqueRef,128)) throw new Error('invalid profile IDs');
