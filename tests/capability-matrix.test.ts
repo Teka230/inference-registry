@@ -35,6 +35,7 @@ test('matrix scope and profile selection never expose other workspaces',()=>{
 });
 test('invalid requests and duplicate IDs are rejected',()=>{
   assert.throws(()=>compareCatalog([],{...query,capabilityIds:['bogus']},now));
+  assert.throws(()=>compareCatalog([],{...query,capabilityIds:null},now));
   assert.throws(()=>compareCatalog([observed(),observed()],query,now),/duplicate profile/);
   assert.throws(()=>compareCatalog([],{...query,scope:{}},now));
 });

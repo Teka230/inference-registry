@@ -51,9 +51,17 @@ export function makeSnapshot(input: unknown) {
         (!['complete','partial'].includes(r.state) && r.refs.length)) throw new Error('invalid passive inventory');
     r.evidence.forEach(checkEvidence);
   }
-  if (!Array.isArray(s.resources) || s.resources.length > 2048) throw new Error('invalid resources');
+  const resources = validateResourceDescriptors(profile,s.resources);
+  const value = structuredClone({ schemaVersion: 'discovery-snapshot/v1', adapterId: s.adapterId,
+    expiresAt: s.expiresAt, profile, resources });
+  return { ...value, snapshotId: digest(value), scopeKey: digest(profile.scope) };
+}
+export type Snapshot = ReturnType<typeof makeSnapshot>;
+
+export function validateResourceDescriptors(profile: ReturnType<typeof validateProfile>, resources: unknown): ResourceDescriptor[] {
+  if (!Array.isArray(resources) || resources.length > 2048) throw new Error('invalid resources');
   const seen = new Set<string>();
-  for (const r of s.resources) {
+  for (const r of resources) {
     exact(r, ['kind','ref','metadata']);
     if (!resourceKinds.includes(r.kind) || !opaqueRef(r.ref) ||
         !profile.resourceInventories[r.kind]?.refs.includes(r.ref)) throw new Error('unlisted resource');
@@ -68,8 +76,5 @@ export function makeSnapshot(input: unknown) {
       throw new Error('invalid resource metadata');
     }
   }
-  const value = structuredClone({ schemaVersion: 'discovery-snapshot/v1', adapterId: s.adapterId,
-    expiresAt: s.expiresAt, profile, resources: s.resources as ResourceDescriptor[] });
-  return { ...value, snapshotId: digest(value), scopeKey: digest(profile.scope) };
+  return structuredClone(resources) as ResourceDescriptor[];
 }
-export type Snapshot = ReturnType<typeof makeSnapshot>;

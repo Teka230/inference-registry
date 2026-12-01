@@ -106,7 +106,7 @@ export function createDiscoveryApi(store: SnapshotStore, configured: DiscoverySo
         const profile=result.status==='ok'?result.profile:
           discoveryProfile(source.adapter.id,source.scope,source.id,{},at);
         const snapshot=store.append({schemaVersion:'discovery-snapshot/v1',adapterId:source.adapter.id,profile,
-          expiresAt:new Date(Date.parse(profile.observedAt)+source.ttlMs).toISOString(),resources:[]}).snapshot;
+          expiresAt:new Date(Date.parse(profile.observedAt)+source.ttlMs).toISOString(),resources:result.status==='ok'?result.resources:[]}).snapshot;
         return send(result.status==='ok'?200:503,{status:result.status,snapshotId:snapshot.snapshotId});
       } finally { res.removeListener('close',abort); busy.delete(source.scopeKey); }
     } catch { return send(500,{error:'discovery_store_error'}); }
