@@ -1,0 +1,428 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:inference-registry:inference-profile:v1",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": "inference-profile/v1"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scope": {
+      "type": "object",
+      "properties": {
+        "engineId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "connectorId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "engineVersion": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "protocolVersion": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "providerId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "modelId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "profileId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "accountRef": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "consumerRef": {
+          "type": "string",
+          "minLength": 1
+        },
+        "workspaceRef": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sessionRef": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fingerprint": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "engineId",
+        "connectorId",
+        "engineVersion",
+        "protocolVersion",
+        "providerId",
+        "modelId",
+        "profileId",
+        "accountRef",
+        "consumerRef",
+        "workspaceRef",
+        "sessionRef",
+        "fingerprint"
+      ],
+      "additionalProperties": false
+    },
+    "observedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "capabilities": {
+      "type": "object",
+      "propertyNames": {
+        "enum": [
+          "input.text",
+          "input.image",
+          "input.audio",
+          "input.video",
+          "input.document",
+          "input.file_reference",
+          "input.system_instruction",
+          "input.context_attachment",
+          "output.text",
+          "output.json",
+          "output.json_schema",
+          "output.image",
+          "output.audio",
+          "output.video",
+          "output.embedding",
+          "output.rerank",
+          "output.artifact",
+          "output.citations",
+          "model.select",
+          "model.reasoning",
+          "model.reasoning_effort",
+          "model.sampling",
+          "model.output_limit",
+          "model.context_limit",
+          "model.prompt_cache",
+          "model.count_tokens",
+          "execution.exact_prompt",
+          "execution.streaming",
+          "execution.cancel",
+          "execution.timeout",
+          "execution.steer",
+          "execution.pause_resume",
+          "execution.batch",
+          "execution.concurrency",
+          "execution.idempotency",
+          "execution.reconcile",
+          "session.create",
+          "session.continue",
+          "session.resume",
+          "session.fork",
+          "session.compact",
+          "session.export",
+          "session.close",
+          "session.switch_model",
+          "session.switch_effort",
+          "session.list",
+          "tool.function_call",
+          "tool.parallel_calls",
+          "tool.choice",
+          "tool.custom",
+          "tool.mcp",
+          "tool.read_files",
+          "tool.write_files",
+          "tool.search_code",
+          "tool.terminal",
+          "tool.browser",
+          "tool.web_search",
+          "tool.computer_use",
+          "agent.native",
+          "agent.custom",
+          "agent.subagents",
+          "agent.delegate_external",
+          "agent.plan_mode",
+          "agent.goal_loop",
+          "resource.models",
+          "resource.agents",
+          "resource.tools",
+          "resource.skills",
+          "resource.mcp",
+          "resource.plugins",
+          "resource.commands",
+          "resource.apps",
+          "resource.profiles",
+          "security.tool_free",
+          "security.read_only",
+          "security.workspace_scope",
+          "security.network_scope",
+          "security.approval",
+          "security.tool_allowlist",
+          "security.profile_isolation",
+          "security.credential_scope",
+          "observability.usage",
+          "observability.cost",
+          "observability.quota",
+          "observability.latency",
+          "observability.events",
+          "observability.served_model",
+          "observability.tool_trace",
+          "observability.errors"
+        ]
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "support": {
+            "enum": [
+              "native",
+              "emulated",
+              "unsupported",
+              "unknown"
+            ]
+          },
+          "availability": {
+            "enum": [
+              "available",
+              "unavailable",
+              "degraded",
+              "unknown"
+            ]
+          },
+          "authorization": {
+            "enum": [
+              "allowed",
+              "denied",
+              "approval_required",
+              "unknown"
+            ]
+          },
+          "qualification": {
+            "enum": [
+              "passed",
+              "failed",
+              "untested",
+              "stale"
+            ]
+          },
+          "constraints": {
+            "type": "object"
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "documentation",
+                    "catalog",
+                    "configuration",
+                    "protocol",
+                    "contract_test",
+                    "live_probe",
+                    "observation"
+                  ]
+                },
+                "ref": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "observedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "scopeFingerprint": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "expiresAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "kind",
+                "ref",
+                "observedAt",
+                "scopeFingerprint"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "support",
+          "availability",
+          "authorization",
+          "qualification",
+          "constraints",
+          "evidence"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "qualification": {
+                  "enum": [
+                    "passed",
+                    "failed"
+                  ]
+                }
+              },
+              "required": [
+                "qualification"
+              ]
+            },
+            "then": {
+              "properties": {
+                "evidence": {
+                  "minItems": 1,
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "enum": [
+                          "contract_test",
+                          "live_probe",
+                          "observation"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "kind"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "resourceInventories": {
+      "type": "object",
+      "propertyNames": {
+        "enum": [
+          "models",
+          "agents",
+          "tools",
+          "skills",
+          "mcp",
+          "plugins",
+          "apps",
+          "commands",
+          "profiles"
+        ]
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "enum": [
+              "complete",
+              "partial",
+              "unknown",
+              "unsupported",
+              "error",
+              "unauthorized"
+            ]
+          },
+          "refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "documentation",
+                    "catalog",
+                    "configuration",
+                    "protocol",
+                    "contract_test",
+                    "live_probe",
+                    "observation"
+                  ]
+                },
+                "ref": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "observedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "scopeFingerprint": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "expiresAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "kind",
+                "ref",
+                "observedAt",
+                "scopeFingerprint"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "state",
+          "refs",
+          "evidence"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "id",
+    "scope",
+    "observedAt",
+    "capabilities",
+    "resourceInventories"
+  ],
+  "additionalProperties": false
+}

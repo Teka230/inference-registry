@@ -1,0 +1,641 @@
+{
+  "schemaVersion": "inference-capability-taxonomy/v1",
+  "status": "proposed",
+  "definitions": [
+    {
+      "id": "input.text",
+      "label": "Text",
+      "scope": "model",
+      "priority": "P0",
+      "qualificationCriterion": "Accept text without content loss."
+    },
+    {
+      "id": "input.image",
+      "label": "Image",
+      "scope": "model",
+      "priority": "P0",
+      "qualificationCriterion": "Transmit an image to the model."
+    },
+    {
+      "id": "input.audio",
+      "label": "Audio",
+      "scope": "model",
+      "priority": "P1",
+      "qualificationCriterion": "Accept native audio rather than external transcription."
+    },
+    {
+      "id": "input.video",
+      "label": "Video",
+      "scope": "model",
+      "priority": "P1",
+      "qualificationCriterion": "Accept native video with documented limits."
+    },
+    {
+      "id": "input.document",
+      "label": "Document",
+      "scope": "access",
+      "priority": "P0",
+      "qualificationCriterion": "Transmit a document with its type and processing method."
+    },
+    {
+      "id": "input.file_reference",
+      "label": "File reference",
+      "scope": "harness",
+      "priority": "P0",
+      "qualificationCriterion": "Resolve an authorized file reference within the workspace."
+    },
+    {
+      "id": "input.system_instruction",
+      "label": "System instruction",
+      "scope": "access",
+      "priority": "P0",
+      "qualificationCriterion": "Support a distinct system instruction channel with known scope."
+    },
+    {
+      "id": "input.context_attachment",
+      "label": "Context attachment",
+      "scope": "access",
+      "priority": "P0",
+      "qualificationCriterion": "Transmit attached context separately and record provenance."
+    },
+    {
+      "id": "output.text",
+      "label": "Text",
+      "scope": "model",
+      "priority": "P0",
+      "qualificationCriterion": "Return text."
+    },
+    {
+      "id": "output.json",
+      "label": "Json",
+      "scope": "access",
+      "priority": "P0",
+      "qualificationCriterion": "Return parseable JSON."
+    },
+    {
+      "id": "output.json_schema",
+      "label": "Json schema",
+      "scope": "access",
+      "priority": "P0",
+      "qualificationCriterion": "Conform to the requested schema; identify dialect and supported keywords."
+    },
+    {
+      "id": "output.image",
+      "label": "Image",
+      "scope": "access",
+      "priority": "P1",
+      "qualificationCriterion": "Produce an image artifact through the selected access path."
+    },
+    {
+      "id": "output.audio",
+      "label": "Audio",
+      "scope": "access",
+      "priority": "P1",
+      "qualificationCriterion": "Produce an audio artifact."
+    },
+    {
+      "id": "output.video",
+      "label": "Video",
+      "scope": "access",
+      "priority": "P1",
+      "qualificationCriterion": "Produce a video artifact."
+    },
+    {
+      "id": "output.embedding",
+      "label": "Embedding",
+      "scope": "access",
+      "priority": "P1",
+      "qualificationCriterion": "Return vectors of declared dimension."
+    },
+    {
+      "id": "output.rerank",
+      "label": "Rerank",
+      "scope": "access",
+      "priority": "P1",
+      "qualificationCriterion": "Return a ranking of inputs."
+    },
+    {
+      "id": "output.artifact",
+      "label": "Artifact",
+      "scope": "harness",
+      "priority": "P0",
+      "qualificationCriterion": "Retrieve a file artifact with type and provenance."
+    },
+    {
+      "id": "output.citations",
+      "label": "Citations",
+      "scope": "harness",
+      "priority": "P1",
+      "qualificationCriterion": "Return structured references tied to observed sources."
+    },
+    {
+      "id": "model.select",
+      "label": "Select",
+      "scope": "access",
+      "priority": "P0",
+      "qualificationCriterion": "Select an explicit model without silent substitution."
+    },
+    {
+      "id": "model.reasoning",
+      "label": "Reasoning",
+      "scope": "model",
+      "priority": "P0",
+      "qualificationCriterion": "Document reasoning support for the exact model."
+    },
+    {
+      "id": "model.reasoning_effort",
+      "label": "Reasoning effort",
+      "scope": "access",
+      "priority": "P0",
+      "qualificationCriterion": "Identify accepted effort values and their application."
+    },
+    {
+      "id": "model.sampling",
+      "label": "Sampling",
+      "scope": "access",
+      "priority": "P1",
+      "qualificationCriterion": "Document and control supported sampling parameters."
+    },
+    {
+      "id": "model.output_limit",
+      "label": "Output limit",
+      "scope": "access",
+      "priority": "P0",
+      "qualificationCriterion": "Apply or explicitly reject a requested output limit."
+    },
+    {
+      "id": "model.context_limit",
+      "label": "Context limit",
+      "scope": "model",
+      "priority": "P0",
+      "qualificationCriterion": "Identify context limit and provenance."
+    },
+    {
+      "id": "model.prompt_cache",
+      "label": "Prompt cache",
+      "scope": "access",
+      "priority": "P1",
+      "qualificationCriterion": "Identify cache support and conditions."
+    },
+    {
+      "id": "model.count_tokens",
+      "label": "Count tokens",
+      "scope": "access",
+      "priority": "P1",
+      "qualificationCriterion": "Measure or explicitly estimate token count."
+    },
+    {
+      "id": "execution.exact_prompt",
+      "label": "Exact prompt",
+      "scope": "access",
+      "priority": "P0",
+      "qualificationCriterion": "Preserve caller text without implicit prefix, suffix or changes at the adapter boundary."
+    },
+    {
+      "id": "execution.streaming",
+      "label": "Streaming",
+      "scope": "transport",
+      "priority": "P0",
+      "qualificationCriterion": "Receive incremental events before the terminal result."
+    },
+    {
+      "id": "execution.cancel",
+      "label": "Cancel",
+      "scope": "transport",
+      "priority": "P0",
+      "qualificationCriterion": "Cancel the intended turn and observe terminal state."
+    },
+    {
+      "id": "execution.timeout",
+      "label": "Timeout",
+      "scope": "transport",
+      "priority": "P0",
+      "qualificationCriterion": "Enforce deadline and distinguish actual termination from uncertain state."
+    },
+    {
+      "id": "execution.steer",
+      "label": "Steer",
+      "scope": "transport",
+      "priority": "P1",
+      "qualificationCriterion": "Deliver an instruction to an active turn without starting another turn."
+    },
+    {
+      "id": "execution.pause_resume",
+      "label": "Pause resume",
+      "scope": "transport",
+      "priority": "P1",
+      "qualificationCriterion": "Suspend and resume work with verified semantics."
+    },
+    {
+      "id": "execution.batch",
+      "label": "Batch",
+      "scope": "access",
+      "priority": "P1",
+      "qualificationCriterion": "Submit a batch and correlate inputs with results."
+    },
+    {
+      "id": "execution.concurrency",
+      "label": "Concurrency",
+      "scope": "transport",
+      "priority": "P0",
+      "qualificationCriterion": "Describe and respect simultaneous turn and process limits."
+    },
+    {
+      "id": "execution.idempotency",
+      "label": "Idempotency",
+      "scope": "transport",
+      "priority": "P1",
+      "qualificationCriterion": "Avoid duplicate operation when replaying an identified request under the stated guarantee."
+    },
+    {
+      "id": "execution.reconcile",
+      "label": "Reconcile",
+      "scope": "transport",
+      "priority": "P1",
+      "qualificationCriterion": "Recover execution state after connection loss or report uncertainty."
+    },
+    {
+      "id": "session.create",
+      "label": "Create",
+      "scope": "transport",
+      "priority": "P0",
+      "qualificationCriterion": "Create an independent session."
+    },
+    {
+      "id": "session.continue",
+      "label": "Continue",
+      "scope": "transport",
+      "priority": "P0",
+      "qualificationCriterion": "Preserve expected context across turns in a session."
+    },
+    {
+      "id": "session.resume",
+      "label": "Resume",
+      "scope": "transport",
+      "priority": "P0",
+      "qualificationCriterion": "Recover a session after client shutdown."
+    },
+    {
+      "id": "session.fork",
+      "label": "Fork",
+      "scope": "transport",
+      "priority": "P1",
+      "qualificationCriterion": "Create an independent branch from an existing session."
+    },
+    {
+      "id": "session.compact",
+      "label": "Compact",
+      "scope": "transport",
+      "priority": "P1",
+      "qualificationCriterion": "Compact context using an identified mechanism."
+    },
+    {
+      "id": "session.export",
+      "label": "Export",
+      "scope": "transport",
+      "priority": "P1",
+      "qualificationCriterion": "Export authorized history or summary with explicit losses."
+    },
+    {
+      "id": "session.close",
+      "label": "Close",
+      "scope": "transport",
+      "priority": "P0",
+      "qualificationCriterion": "Release session resources or report uncertain state."
+    },
+    {
+      "id": "session.switch_model",
+      "label": "Switch model",
+      "scope": "transport",
+      "priority": "P1",
+      "qualificationCriterion": "Apply model change with documented timing and continuity."
+    },
+    {
+      "id": "session.switch_effort",
+      "label": "Switch effort",
+      "scope": "transport",
+      "priority": "P1",
+      "qualificationCriterion": "Apply effort at declared scope."
+    },
+    {
+      "id": "session.list",
+      "label": "List",
+      "scope": "transport",
+      "priority": "P1",
+      "qualificationCriterion": "Enumerate visible sessions in an authorized scope."
+    },
+    {
+      "id": "tool.function_call",
+      "label": "Function call",
+      "scope": "access",
+      "priority": "P0",
+      "qualificationCriterion": "Produce structured function calls."
+    },
+    {
+      "id": "tool.parallel_calls",
+      "label": "Parallel calls",
+      "scope": "access",
+      "priority": "P1",
+      "qualificationCriterion": "Produce multiple independent calls in one step."
+    },
+    {
+      "id": "tool.choice",
+      "label": "Choice",
+      "scope": "access",
+      "priority": "P1",
+      "qualificationCriterion": "Enforce tool selection with explicit semantics."
+    },
+    {
+      "id": "tool.custom",
+      "label": "Custom",
+      "scope": "harness",
+      "priority": "P0",
+      "qualificationCriterion": "Expose a caller-provided tool to the engine."
+    },
+    {
+      "id": "tool.mcp",
+      "label": "Mcp",
+      "scope": "harness",
+      "priority": "P0",
+      "qualificationCriterion": "Accept an MCP connection using a supported transport."
+    },
+    {
+      "id": "tool.read_files",
+      "label": "Read files",
+      "scope": "harness",
+      "priority": "P0",
+      "qualificationCriterion": "Read files within authorized scope."
+    },
+    {
+      "id": "tool.write_files",
+      "label": "Write files",
+      "scope": "harness",
+      "priority": "P0",
+      "qualificationCriterion": "Modify authorized files."
+    },
+    {
+      "id": "tool.search_code",
+      "label": "Search code",
+      "scope": "harness",
+      "priority": "P0",
+      "qualificationCriterion": "Search code in the workspace."
+    },
+    {
+      "id": "tool.terminal",
+      "label": "Terminal",
+      "scope": "harness",
+      "priority": "P0",
+      "qualificationCriterion": "Execute an authorized command and observe the result."
+    },
+    {
+      "id": "tool.browser",
+      "label": "Browser",
+      "scope": "harness",
+      "priority": "P1",
+      "qualificationCriterion": "Access an authorized browser tool."
+    },
+    {
+      "id": "tool.web_search",
+      "label": "Web search",
+      "scope": "harness",
+      "priority": "P1",
+      "qualificationCriterion": "Perform web search with observable sources."
+    },
+    {
+      "id": "tool.computer_use",
+      "label": "Computer use",
+      "scope": "harness",
+      "priority": "P1",
+      "qualificationCriterion": "Perform and observe an authorized GUI action."
+    },
+    {
+      "id": "agent.native",
+      "label": "Native",
+      "scope": "harness",
+      "priority": "P0",
+      "qualificationCriterion": "Invoke an agent as an explicit target."
+    },
+    {
+      "id": "agent.custom",
+      "label": "Custom",
+      "scope": "harness",
+      "priority": "P1",
+      "qualificationCriterion": "Load or select a custom agent profile."
+    },
+    {
+      "id": "agent.subagents",
+      "label": "Subagents",
+      "scope": "harness",
+      "priority": "P0",
+      "qualificationCriterion": "Support internal delegation with stated controllability."
+    },
+    {
+      "id": "agent.delegate_external",
+      "label": "Delegate external",
+      "scope": "harness",
+      "priority": "P1",
+      "qualificationCriterion": "Delegate a task externally through an authorized mechanism."
+    },
+    {
+      "id": "agent.plan_mode",
+      "label": "Plan mode",
+      "scope": "harness",
+      "priority": "P0",
+      "qualificationCriterion": "Provide plan mode; qualify side-effect guarantees separately."
+    },
+    {
+      "id": "agent.goal_loop",
+      "label": "Goal loop",
+      "scope": "harness",
+      "priority": "P1",
+      "qualificationCriterion": "Control a persistent goal until terminal state."
+    },
+    {
+      "id": "resource.models",
+      "label": "Models",
+      "scope": "access",
+      "priority": "P0",
+      "qualificationCriterion": "Enumerate models with provenance and scope."
+    },
+    {
+      "id": "resource.agents",
+      "label": "Agents",
+      "scope": "harness",
+      "priority": "P0",
+      "qualificationCriterion": "Enumerate accessible agents or declare lack of support."
+    },
+    {
+      "id": "resource.tools",
+      "label": "Tools",
+      "scope": "harness",
+      "priority": "P0",
+      "qualificationCriterion": "Enumerate accessible tools and identifiers."
+    },
+    {
+      "id": "resource.skills",
+      "label": "Skills",
+      "scope": "harness",
+      "priority": "P0",
+      "qualificationCriterion": "Enumerate skills for the workspace and profile."
+    },
+    {
+      "id": "resource.mcp",
+      "label": "Mcp",
+      "scope": "harness",
+      "priority": "P0",
+      "qualificationCriterion": "Enumerate MCP servers and their states."
+    },
+    {
+      "id": "resource.plugins",
+      "label": "Plugins",
+      "scope": "harness",
+      "priority": "P1",
+      "qualificationCriterion": "Enumerate accessible plugins."
+    },
+    {
+      "id": "resource.commands",
+      "label": "Commands",
+      "scope": "transport",
+      "priority": "P1",
+      "qualificationCriterion": "Enumerate invocable commands and invocation method."
+    },
+    {
+      "id": "resource.apps",
+      "label": "Apps",
+      "scope": "harness",
+      "priority": "P1",
+      "qualificationCriterion": "Enumerate accessible applications."
+    },
+    {
+      "id": "resource.profiles",
+      "label": "Profiles",
+      "scope": "access",
+      "priority": "P0",
+      "qualificationCriterion": "Enumerate selectable profiles and options."
+    },
+    {
+      "id": "security.tool_free",
+      "label": "Tool free",
+      "scope": "profile",
+      "priority": "P0",
+      "qualificationCriterion": "Verify that the effective model interface exposes no tools."
+    },
+    {
+      "id": "security.read_only",
+      "label": "Read only",
+      "scope": "profile",
+      "priority": "P0",
+      "qualificationCriterion": "Reject unauthorized writes using the effective enforcement mechanism."
+    },
+    {
+      "id": "security.workspace_scope",
+      "label": "Workspace scope",
+      "scope": "profile",
+      "priority": "P0",
+      "qualificationCriterion": "Reject access outside the declared workspace boundary."
+    },
+    {
+      "id": "security.network_scope",
+      "label": "Network scope",
+      "scope": "profile",
+      "priority": "P0",
+      "qualificationCriterion": "Verify claimed network restrictions."
+    },
+    {
+      "id": "security.approval",
+      "label": "Approval",
+      "scope": "profile",
+      "priority": "P0",
+      "qualificationCriterion": "Require authorized decisions for protected actions."
+    },
+    {
+      "id": "security.tool_allowlist",
+      "label": "Tool allowlist",
+      "scope": "profile",
+      "priority": "P0",
+      "qualificationCriterion": "Prevent invocation of excluded tools on the qualified access path."
+    },
+    {
+      "id": "security.profile_isolation",
+      "label": "Profile isolation",
+      "scope": "profile",
+      "priority": "P0",
+      "qualificationCriterion": "Prevent implicit inheritance of resources and identities from other profiles."
+    },
+    {
+      "id": "security.credential_scope",
+      "label": "Credential scope",
+      "scope": "profile",
+      "priority": "P0",
+      "qualificationCriterion": "Authorize the account for the consumer and requested use."
+    },
+    {
+      "id": "observability.usage",
+      "label": "Usage",
+      "scope": "access",
+      "priority": "P0",
+      "qualificationCriterion": "Expose measured or estimated usage with units and provenance."
+    },
+    {
+      "id": "observability.cost",
+      "label": "Cost",
+      "scope": "access",
+      "priority": "P1",
+      "qualificationCriterion": "Expose cost and currency or explicitly report unavailability."
+    },
+    {
+      "id": "observability.quota",
+      "label": "Quota",
+      "scope": "access",
+      "priority": "P0",
+      "qualificationCriterion": "Expose observable limits and their windows or report unknown."
+    },
+    {
+      "id": "observability.latency",
+      "label": "Latency",
+      "scope": "transport",
+      "priority": "P0",
+      "qualificationCriterion": "Measure total duration and first-event latency when possible."
+    },
+    {
+      "id": "observability.events",
+      "label": "Events",
+      "scope": "transport",
+      "priority": "P0",
+      "qualificationCriterion": "Correlate events with executions and terminal states."
+    },
+    {
+      "id": "observability.served_model",
+      "label": "Served model",
+      "scope": "access",
+      "priority": "P0",
+      "qualificationCriterion": "Attest served model or explicitly report unknown."
+    },
+    {
+      "id": "observability.tool_trace",
+      "label": "Tool trace",
+      "scope": "harness",
+      "priority": "P0",
+      "qualificationCriterion": "Distinguish exposed, requested and invoked tools when observable."
+    },
+    {
+      "id": "observability.errors",
+      "label": "Errors",
+      "scope": "transport",
+      "priority": "P0",
+      "qualificationCriterion": "Classify errors without exposing secrets."
+    }
+  ],
+  "references": {
+    "models.dev": "https://github.com/anomalyco/models.dev",
+    "litellm": "https://github.com/BerriAI/litellm",
+    "vercel": "https://github.com/vercel/ai",
+    "acp": "https://github.com/agentclientprotocol/agent-client-protocol",
+    "mcp": "https://github.com/modelcontextprotocol/modelcontextprotocol",
+    "a2a": "https://a2a-protocol.org/latest/specification/",
+    "claw": "https://github.com/Enderfga/claw-orchestrator/blob/main/src/engine-capabilities.ts",
+    "codex": "https://developers.openai.com/codex/app-server",
+    "openrouter": "https://openrouter.ai/docs/api/api-reference/models/list-all-models-and-their-properties",
+    "codpets": "https://github.com/Teka230/Codpets/pull/252"
+  }
+}

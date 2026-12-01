@@ -1,0 +1,3 @@
+# Security policy
+
+This alpha is intended for local development within a single trusted user environment, not production or multi-tenant operation. The default HTTP listener binds to loopback and has no authentication. Profile data is loaded from a trusted local file; evidence references and fingerprints are assertions, not verified attestations. Never load credentials, sensitive prompts or proprietary data. Do not expose the service via tunnels, proxies or non-loopback listeners. Treat registry eligibility as advisory, not authorization. Report security issues privately to the repository maintainer rather than including secrets or exploit details in public issues.

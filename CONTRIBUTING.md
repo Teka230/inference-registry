@@ -1,0 +1,3 @@
+# Contributing
+
+Keep capability identifiers stable. Add a precise definition, scope and qualification criterion when proposing a new capability. Do not represent an unsupported probe or timeout as an empty successful list. Keep declared support, discovery, authorization and tested qualification separate. Use synthetic fixtures for default tests; real engine tests must be explicitly opted in. Never commit credentials, private prompts, account IDs, local paths or proprietary source. Run `npm test` and `git diff --check` before submitting a change. The project is experimental and the v1 candidate contracts may change before a stable release.

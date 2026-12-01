@@ -1,0 +1,13 @@
+{
+  "name": "inference-registry",
+  "version": "0.1.0-alpha.0",
+  "private": true,
+  "description": "Evidence-aware capability discovery and matching for inference sources",
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": { "node": ">=22.16.0" },
+  "scripts": {
+    "start": "node --experimental-strip-types src/server.ts",
+    "test": "node --experimental-strip-types --test tests/*.test.ts"
+  }
+}

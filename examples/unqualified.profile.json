@@ -1,0 +1,51 @@
+{
+  "schemaVersion": "inference-profile/v1",
+  "id": "example-unqualified",
+  "scope": {
+    "engineId": "codex",
+    "connectorId": "app-server",
+    "engineVersion": null,
+    "protocolVersion": null,
+    "providerId": null,
+    "modelId": null,
+    "profileId": "tool-free",
+    "accountRef": null,
+    "consumerRef": "example-consumer",
+    "workspaceRef": null,
+    "sessionRef": null,
+    "fingerprint": "illustrative-not-a-real-fingerprint"
+  },
+  "observedAt": "2026-12-01T00:00:00Z",
+  "capabilities": {
+    "security.tool_free": {
+      "support": "unknown",
+      "availability": "unknown",
+      "authorization": "unknown",
+      "qualification": "untested",
+      "constraints": {
+        "required": true
+      },
+      "evidence": []
+    },
+    "resource.models": {
+      "support": "unknown",
+      "availability": "unknown",
+      "authorization": "unknown",
+      "qualification": "untested",
+      "constraints": {},
+      "evidence": []
+    }
+  },
+  "resourceInventories": {
+    "models": {
+      "state": "unknown",
+      "refs": [],
+      "evidence": []
+    },
+    "tools": {
+      "state": "unknown",
+      "refs": [],
+      "evidence": []
+    }
+  }
+}
