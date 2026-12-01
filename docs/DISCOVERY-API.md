@@ -20,3 +20,5 @@ The original read-only API is unchanged; the discovery server is not yet a stand
 CLI or a combined production service. Resolved profiles are not qualified offers.
 Per-application authorization, adapter metadata enrichment, OpenAPI integration and
 cross-process refresh coordination remain future work.
+
+Source IDs must be URL path-safe. A full scope and adapter ID may be bound only once.

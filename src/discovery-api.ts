@@ -16,15 +16,19 @@ export function createDiscoveryApi(store: SnapshotStore, configured: DiscoverySo
   const hash = (s: string) => createHash('sha256').update(s).digest();
   const expected = hash('Bearer '+token);
   const sources = new Map<string,DiscoverySource & {scopeKey:string}>();
+  const bindings = new Set<string>();
   for (const raw of configured) {
     const source = {...raw,scope:structuredClone(raw.scope)};
-    if (!opaqueRef(source.id) || !opaqueRef(source.adapter.id) || sources.has(source.id) ||
+    if (!opaqueRef(source.id) || !/^[A-Za-z0-9._~-]+$/.test(source.id) || !opaqueRef(source.adapter.id) || sources.has(source.id) ||
         !Number.isSafeInteger(source.ttlMs) || source.ttlMs < 1000 || source.ttlMs > 86400000)
       throw new Error('invalid configured source');
     const at = new Date().toISOString();
     const scopeKey = makeSnapshot({schemaVersion:'discovery-snapshot/v1',adapterId:source.adapter.id,
       profile:discoveryProfile(source.adapter.id,source.scope,source.id,{},at),
       expiresAt:new Date(Date.parse(at)+source.ttlMs).toISOString(),resources:[]}).scopeKey;
+    const binding = scopeKey + ':' + source.adapter.id;
+    if (bindings.has(binding)) throw new Error('duplicate scope adapter binding');
+    bindings.add(binding);
     sources.set(source.id,{...source,scopeKey});
   }
   const busy = new Set<string>();

@@ -33,3 +33,31 @@ test('authenticated explicit refresh persists and reads passive snapshots',async
     assert.deepEqual(Object.keys(failed.profile.resourceInventories),[]);
   } finally {server.closeAllConnections();await new Promise<void>(r=>server.close(()=>r()));store.close();}
 });
+test('rejects unroutable IDs and duplicate adapter scope bindings',()=>{
+  const store=openSnapshotStore(':memory:');
+  const token='fixture-token-not-a-real-credential-0000';
+  const source={id:'fixture',scope,ttlMs:60000,adapter:{id:'fixture',async discover(){return {};}}};
+  try {
+    assert.throws(()=>createDiscoveryApi(store,[{...source,id:'a/b'}],token),/invalid configured source/);
+    assert.throws(()=>createDiscoveryApi(store,[source,{...source,id:'another'}],token),/duplicate scope adapter binding/);
+  } finally {store.close();}
+});
+test('overlapping refreshes on a configured scope are refused',async()=>{
+  const store=openSnapshotStore(':memory:');
+  const token='fixture-token-not-a-real-credential-0000';
+  let release:()=>void=()=>{};
+  let entered:()=>void=()=>{};
+  const started=new Promise<void>(r=>{entered=r;});
+  const gate=new Promise<void>(r=>{release=r;});
+  const server=createDiscoveryApi(store,[{id:'fixture',scope,ttlMs:60000,adapter:{id:'fixture',async discover(){
+    entered();await gate;return {};
+  }}}],token);
+  await new Promise<void>(r=>server.listen(0,'127.0.0.1',r));
+  const url='http://127.0.0.1:'+(server.address() as {port:number}).port+'/v1/discovery/sources/fixture/refresh';
+  const options={method:'POST',headers:{authorization:'Bearer '+token}};
+  try {
+    const first=fetch(url,options); await started;
+    assert.equal((await fetch(url,options)).status,409);
+    release(); assert.equal((await first).status,200);
+  } finally {release();server.closeAllConnections();await new Promise<void>(r=>server.close(()=>r()));store.close();}
+});
