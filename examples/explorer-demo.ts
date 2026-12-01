@@ -5,7 +5,7 @@ import { createExplorerServer } from '../src/explorer-server.ts';
 import { explorerAssets } from '../src/explorer.ts';
 
 const port=Number(process.env.IR_EXPLORER_PORT??'8790');
-if(!Number.isInteger(port)||port<1||port>65535)throw new Error('invalid Explorer port');
+if(!Number.isInteger(port)||port<0||port>65535)throw new Error('invalid Explorer port');
 const token=randomBytes(32).toString('hex');
 const base=JSON.parse(readFileSync(new URL('./unqualified.profile.json',import.meta.url),'utf8')).scope;
 const scoped=(engineId:string,connectorId:string,modelId:string|null,providerId:string|null=null)=>({
@@ -33,8 +33,8 @@ for(const source of configured){
 const api=createDiscoveryApi(store,configured,token);
 await new Promise<void>((resolve,reject)=>{api.once('error',reject);api.listen(0,'127.0.0.1',resolve);});
 const explorer=createExplorerServer({port:(api.address() as {port:number}).port,token,
-  scope:{consumerRef:base.consumerRef,workspaceRef:base.workspaceRef}},explorerAssets());
+  scope:{consumerRef:base.consumerRef,workspaceRef:base.workspaceRef}},explorerAssets({demo:true}));
 try{
   await new Promise<void>((resolve,reject)=>{explorer.once('error',reject);explorer.listen(port,'127.0.0.1',resolve);});
-  console.log('Synthetic demo (no live providers): http://127.0.0.1:'+port);
+  console.log('Synthetic demo (no live providers): http://127.0.0.1:'+(explorer.address() as {port:number}).port);
 }catch{api.close();store.close();throw new Error('Explorer listen failed');}

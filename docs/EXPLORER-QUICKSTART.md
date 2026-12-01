@@ -19,3 +19,5 @@ The token and scope are supplied to the server only, not the browser.
 Anyone able to access the local Explorer can read its fixed-scope view.
 Do not expose it on a network or treat it as multi-user authentication.
 The demo and normal Explorer do not automatically refresh provider discovery.
+
+The demo header explicitly labels synthetic data. Set IR_EXPLORER_PORT=0 for an ephemeral port; the launcher prints its actual URL. The subprocess integration test covers the real gateway and catalog, not browser DOM interaction.

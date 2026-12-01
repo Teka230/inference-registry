@@ -2,12 +2,14 @@ import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { createExplorerServer } from './explorer-server.ts';
 
-export function explorerAssets() {
-  return Object.fromEntries([
+export function explorerAssets(options: {demo?:boolean} = {}) {
+  const assets=Object.fromEntries([
     ['/','index.html','text/html'],
     ['/app.js','app.js','text/javascript'],
     ['/style.css','style.css','text/css']
   ].map(([route,file,mime])=>[route,{body:readFileSync(new URL('../explorer/'+file,import.meta.url),'utf8'),contentType:mime+'; charset=utf-8'}]));
+  if(options.demo) assets['/'].body=assets['/'].body.replace('CAPABILITY EXPLORER · ALPHA','SYNTHETIC DEMO · NO LIVE PROVIDERS');
+  return assets;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   try{
