@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inference Registry — Explorer</title>
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<header class="top"><div class="brand"><span class="mark" aria-hidden="true">IR</span><div><strong>Inference Registry</strong><small>CAPABILITY EXPLORER · ALPHA</small></div></div><div class="local">Local · Read-only</div></header>
+<div class="layout">
+<aside><nav aria-label="Explorer views">
+<button data-view="overview" aria-current="page">Overview</button>
+<button data-view="matrix">Capability matrix</button>
+<button data-view="resources">Resource explorer</button>
+<button data-view="search">Compatibility search</button>
+</nav><div class="aside-note">Discovery is evidence, not execution permission.</div></aside>
+<main>
+<div class="page-head"><div><p class="eyebrow">INFERENCE INFRASTRUCTURE</p><h1 id="heading">Overview</h1><p id="subtitle">Inspect the current registry without invoking a model.</p></div><button id="reload" class="secondary">Reload view</button></div>
+<p id="status" role="status" aria-live="polite">Loading catalog…</p>
+<section id="overview" aria-label="Overview"></section>
+<section id="matrix" hidden>
+<div class="toolbar"><label>Filter capabilities <input id="filter" type="search" placeholder="JSON, session, MCP…"></label><label>Category <select id="category"><option value="">All categories</option></select></label><label>State <select id="state"><option value="">All states</option><option>qualified</option><option>discovered</option><option>declared</option><option>unknown</option><option>blocked</option><option>unverified</option></select></label></div>
+<div class="legend">Qualified · Discovered · Declared · Unknown · Blocked · Unverified</div>
+<div id="matrix-table" class="table-wrap"></div>
+<div id="evidence" class="panel" aria-live="polite"><h2>Evidence inspector</h2><p>Select a capability cell to inspect its evidence and eligibility.</p></div>
+</section>
+<section id="resources" hidden><div class="toolbar"><label>Profile <select id="resource-profile"></select></label><label>Resource kind <select id="resource-kind"><option value="">All kinds</option></select></label></div><div id="resource-list"></div></section>
+<section id="search" hidden>
+<div class="panel"><h2>Define requirements</h2><form id="requirements"><div class="form-grid"><label>Required capabilities <select id="required" multiple size="7" required></select><small>Choose one or more capabilities.</small></label><div><label>Minimum context tokens <input id="context" type="number" min="1" step="1" placeholder="Optional"></label><label>Resource kind <select id="search-kind"><option value="">No resource requirement</option></select></label><label>Exact resource reference <input id="search-ref" placeholder="e.g. server/search"></label><label class="inline"><input id="emulation" type="checkbox"> Allow emulated support</label></div></div><button type="submit" class="primary">Find compatible profiles</button></form></div>
+<div id="search-results" aria-live="polite"></div></section>
+<footer>Inference Registry · No model calls are made from this interface.</footer>
+</main></div>
+</body></html>
