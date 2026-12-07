@@ -30,3 +30,18 @@ test('malformed provider is a discovery failure', async () => {
   const r = await runDiscovery(modelsDevAdapter({ fixture: { models: [] } }), scope, 'p');
   assert.equal(r.status, 'error');
 });
+test('selected model limits are passive typed descriptors', async () => {
+  const r = await runDiscovery(modelsDevAdapter({ fixture: { models: {
+    'model-a': { limit: { context: 16384, output: 2048 } },
+    'model-b': { limit: { context: 99999 } }
+  } } }), scope, 'p');
+  assert.equal(r.status, 'ok'); if (r.status !== 'ok') return;
+  assert.deepEqual(r.resources,[{kind:'models',ref:'model-a',metadata:{contextTokens:16384,outputTokens:2048}}]);
+});
+test('unlisted or malformed descriptor is rejected before persistence', async () => {
+  const r=await runDiscovery({id:'bad',async discover(){return {
+    inventories:{models:{state:'complete',refs:['a'],source:'catalog'}},
+    resources:[{kind:'models',ref:'b',metadata:{contextTokens:100}}]
+  };}},scope,'p');
+  assert.equal(r.status,'error');
+});

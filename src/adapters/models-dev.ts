@@ -17,8 +17,12 @@ export function modelsDevAdapter(catalog: unknown): DiscoveryAdapter {
       state: refs.length === ids.length ? 'complete' : 'partial', refs, source: 'catalog'
     } } };
     const id = scope.modelId;
-    if (!id || !Object.hasOwn(provider.models, id) || !record(provider.models[id])) return result;
+    if (!id || !refs.includes(id) || !Object.hasOwn(provider.models, id) || !record(provider.models[id])) return result;
     const model = provider.models[id];
+    const metadata: {contextTokens?:number;outputTokens?:number} = {};
+    if (Number.isSafeInteger(model.limit?.context) && model.limit.context > 0) metadata.contextTokens=model.limit.context;
+    if (Number.isSafeInteger(model.limit?.output) && model.limit.output > 0) metadata.outputTokens=model.limit.output;
+    if (Object.keys(metadata).length) result.resources=[{kind:'models',ref:id,metadata}];
     const caps: Record<string, CapabilityObservation> = {};
     const observe = (key: string, value: unknown) => {
       if (typeof value === 'boolean') caps[key] = { support: value ? 'native' : 'unsupported',

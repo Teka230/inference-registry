@@ -1,4 +1,5 @@
 import { validateProfile } from './core.ts';
+import { validateResourceDescriptors, type ResourceDescriptor } from './snapshot.ts';
 
 export interface DiscoveryScope {
   engineId: string; connectorId: string; engineVersion: string | null;
@@ -19,13 +20,14 @@ export interface InventoryObservation {
 export interface DiscoveryObservation {
   capabilities?: Record<string, CapabilityObservation>;
   inventories?: Record<string, InventoryObservation>;
+  resources?: readonly ResourceDescriptor[];
 }
 export interface DiscoveryAdapter {
   id: string;
   discover(context: { scope: Readonly<DiscoveryScope>; signal: AbortSignal }): Promise<DiscoveryObservation>;
 }
 export type DiscoveryResult =
-  | { status: 'ok'; profile: ReturnType<typeof validateProfile> }
+  | { status: 'ok'; profile: ReturnType<typeof validateProfile>; resources: ResourceDescriptor[] }
   | { status: 'error' | 'timeout' | 'aborted'; code: string };
 
 const sources = ['documentation', 'catalog', 'configuration', 'protocol'];
@@ -46,7 +48,7 @@ function passiveEvidence(adapterId: string, source: PassiveSource, scope: Discov
 export function discoveryProfile(adapterId: string, scope: DiscoveryScope, id: string,
   report: DiscoveryObservation, observedAt: string) {
   if (!safeRef(adapterId) || !safeRef(id) || !object(report) ||
-    Object.keys(report).some(k => !['capabilities', 'inventories'].includes(k))) throw new Error('invalid report');
+    Object.keys(report).some(k => !['capabilities', 'inventories', 'resources'].includes(k))) throw new Error('invalid report');
   const capabilities = Object.create(null);
   const resourceInventories = Object.create(null);
   const caps = report.capabilities ?? {};
@@ -65,8 +67,10 @@ export function discoveryProfile(adapterId: string, scope: DiscoveryScope, id: s
     resourceInventories[key] = { state: obs.state, refs: [...obs.refs],
       evidence: passiveEvidence(adapterId, obs.source, scope, observedAt) };
   }
-  return validateProfile({ schemaVersion: 'inference-profile/v1', id, scope, observedAt,
+  const profile = validateProfile({ schemaVersion: 'inference-profile/v1', id, scope, observedAt,
     capabilities, resourceInventories });
+  if (report.resources !== undefined) validateResourceDescriptors(profile, report.resources);
+  return profile;
 }
 
 export async function runDiscovery(adapter: DiscoveryAdapter, scope: DiscoveryScope, id: string,
@@ -88,8 +92,10 @@ export async function runDiscovery(adapter: DiscoveryAdapter, scope: DiscoverySc
       const snapshot = Object.freeze(structuredClone(scope));
       discoveryProfile(adapter.id, snapshot, id, {}, (options.now?.() ?? new Date()).toISOString());
       const report = await adapter.discover({ scope: snapshot, signal: controller.signal });
-      return { status: 'ok', profile: discoveryProfile(adapter.id, snapshot, id, report,
-        (options.now?.() ?? new Date()).toISOString()) };
+      const profile = discoveryProfile(adapter.id, snapshot, id, report,
+        (options.now?.() ?? new Date()).toISOString());
+      return { status: 'ok', profile, resources: validateResourceDescriptors(profile,
+        report.resources === undefined ? [] : report.resources) };
     } catch { return { status: 'error', code: 'discovery_failed' }; }
   });
   try { return await Promise.race([stopped, work]); }
