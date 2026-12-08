@@ -24,6 +24,6 @@ The original read-only API is unchanged; the discovery server is not yet a stand
 CLI or a combined production service. Resolved profiles are not qualified offers.
 The scoped read-only consumer in CONSUMER-SDK.md can read this server and does not refresh.
 The opt-in HTTP contract is docs/catalog.openapi.json. It describes this server only.
-Per-application authorization and adapter metadata enrichment remain future work.
+Per-application authorization remains future work. Codex, ACP, and MCP still do not emit per-resource numeric metadata.
 
 Source IDs must be URL path-safe. A full scope and adapter ID may be bound only once.

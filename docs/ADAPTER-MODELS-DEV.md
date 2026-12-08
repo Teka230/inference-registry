@@ -6,5 +6,5 @@ No third-party dataset is vendored; no network request or model invocation is ma
 Catalog membership is not proof of installation, access, permission, or runtime support.
 An explicit model capability is a catalog claim with unknown availability, not a qualification.
 Strict JSON Schema, tools actually exposed, pricing and context limits are not inferred.
-Typed numeric constraints and per-resource metadata are pending a future contract.
+Positive safe-integer `limit.context` and `limit.output` on the selected listed model become passive `contextTokens` and `outputTokens`. They are catalog claims, not measured limits.
 Tests use synthetic data, not a live upstream response. The importer is not a v2 catalog adapter.

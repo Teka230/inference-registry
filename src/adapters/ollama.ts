@@ -20,6 +20,18 @@ async function readJson(response: Response) {
   } finally { await reader.cancel().catch(() => {}); reader.releaseLock(); }
 }
 
+/** One architecture context_length from model_info. Conflicting or non-integer values stay unknown. */
+function contextTokens(info: unknown) {
+  if (!info || typeof info !== 'object' || Array.isArray(info)) return undefined;
+  const values = new Set<number>();
+  for (const [key, value] of Object.entries(info)) {
+    if (!/^[a-z][a-z0-9]*\.context_length$/.test(key)) continue;
+    if (!Number.isSafeInteger(value) || value < 1) return undefined;
+    values.add(value);
+  }
+  return values.size === 1 ? [...values][0] : undefined;
+}
+
 /** Loopback-only passive metadata adapter; never pulls or runs a model. */
 export function ollamaAdapter(options: { port?: number; fetcher?: typeof fetch } = {}): DiscoveryAdapter {
   const port = options.port ?? 11434;
@@ -46,6 +58,8 @@ export function ollamaAdapter(options: { port?: number; fetcher?: typeof fetch }
     try {
       const info = await req('/api/show', { method: 'POST', headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ model: scope.modelId }) });
+      const tokens = contextTokens(info?.model_info);
+      if (tokens !== undefined) result.resources = [{ kind: 'models', ref: scope.modelId, metadata: { contextTokens: tokens } }];
       if (!Array.isArray(info?.capabilities)) return result;
       const map: Record<string, string[]> = { completion: ['input.text', 'output.text'], vision: ['input.image'],
         tools: ['tool.function_call'], embedding: ['output.embedding'], thinking: ['model.reasoning'] };
