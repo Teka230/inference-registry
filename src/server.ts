@@ -6,8 +6,9 @@ import { makeRegistry, match, taxonomy, profileSchema, type Registry } from './c
 export function createApi(registry: Registry) {
   return createServer(async (req,res) => {
     const send=(status:number,body:unknown)=>{res.writeHead(status,{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'});res.end(JSON.stringify(body));};
-    // Local, single-trust-domain alpha. Reject browser cross-origin requests.
-    if(req.headers.origin || (req.headers.host && !/^(127\.0\.0\.1|localhost)(:\d+)?$/.test(req.headers.host))) return send(403,{error:'local_only'});
+    // Local, single-trust-domain alpha. The peer must be IPv4 loopback even if a caller binds wider.
+    if(req.socket.remoteAddress!=='127.0.0.1' || req.headers.origin || req.headers['sec-fetch-site']==='cross-site' ||
+      !/^(127\.0\.0\.1|localhost)(:\d+)?$/.test(req.headers.host??'')) return send(403,{error:'local_only'});
     try {
       const path=new URL(req.url??'/', 'http://127.0.0.1').pathname;
       if(req.method==='GET'&&path==='/health') return send(200,{status:'ok',mode:'read-only'});

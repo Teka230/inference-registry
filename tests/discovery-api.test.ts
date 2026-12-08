@@ -24,6 +24,8 @@ test('authenticated explicit refresh persists and reads passive snapshots',async
   try {
     assert.equal((await fetch(url)).status,401);
     assert.equal((await fetch(url,{headers:{...headers,origin:'https://example.com'}})).status,403);
+    assert.equal((await fetch(url,{headers:{...headers,'sec-fetch-site':'cross-site'}})).status,403);
+    assert.equal((await fetch(url,{headers:{'sec-fetch-site':'same-origin'}})).status,401);
     assert.equal((await fetch(url+'/fixture',{headers})).status,200);
     assert.equal(calls,0);
     assert.equal((await fetch(url+'/fixture/refresh',{method:'POST',headers,body:'{}'})).status,400);

@@ -2,7 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Inference Registry",
-    "version": "0.1.0-alpha.0"
+    "version": "0.1.0-alpha.0",
+    "description": "Loopback read-only registry. The peer must be 127.0.0.1, the Host must be loopback, and Origin or cross-site fetch metadata is refused. This is not an execution API."
   },
   "servers": [
     {
@@ -14,17 +15,24 @@
       "get": {
         "responses": {
           "200": {
-            "description": "Success",
+            "description": "Read-only loopback process",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/Health"
                 }
               }
             }
           },
           "403": {
-            "description": "Local access only"
+            "description": "Loopback peer, loopback Host, and no cross-site fetch metadata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalOnly"
+                }
+              }
+            }
           }
         }
       }
@@ -43,7 +51,14 @@
             }
           },
           "403": {
-            "description": "Local access only"
+            "description": "Loopback peer, loopback Host, and no cross-site fetch metadata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalOnly"
+                }
+              }
+            }
           }
         }
       }
@@ -62,7 +77,14 @@
             }
           },
           "403": {
-            "description": "Local access only"
+            "description": "Loopback peer, loopback Host, and no cross-site fetch metadata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalOnly"
+                }
+              }
+            }
           }
         }
       }
@@ -84,7 +106,14 @@
             }
           },
           "403": {
-            "description": "Local access only"
+            "description": "Loopback peer, loopback Host, and no cross-site fetch metadata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalOnly"
+                }
+              }
+            }
           }
         }
       }
@@ -103,10 +132,24 @@
             }
           },
           "403": {
-            "description": "Local access only"
+            "description": "Loopback peer, loopback Host, and no cross-site fetch metadata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalOnly"
+                }
+              }
+            }
           },
           "404": {
-            "description": "Profile not found"
+            "description": "Profile not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFound"
+                }
+              }
+            }
           }
         }
       },
@@ -529,16 +572,44 @@
             }
           },
           "400": {
-            "description": "Invalid request"
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidRequest"
+                }
+              }
+            }
           },
           "403": {
-            "description": "Local access only"
+            "description": "Loopback peer, loopback Host, and no cross-site fetch metadata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalOnly"
+                }
+              }
+            }
           },
           "413": {
-            "description": "Body too large"
+            "description": "Body too large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BodyTooLarge"
+                }
+              }
+            }
           },
           "415": {
-            "description": "JSON required"
+            "description": "JSON required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JsonRequired"
+                }
+              }
+            }
           }
         }
       }
@@ -546,6 +617,45 @@
   },
   "components": {
     "schemas": {
+      "Health": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["status", "mode"],
+        "properties": {
+          "status": { "const": "ok" },
+          "mode": { "const": "read-only" }
+        }
+      },
+      "LocalOnly": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["error"],
+        "properties": { "error": { "const": "local_only" } }
+      },
+      "NotFound": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["error"],
+        "properties": { "error": { "const": "not_found" } }
+      },
+      "InvalidRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["error"],
+        "properties": { "error": { "const": "invalid_request" } }
+      },
+      "BodyTooLarge": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["error"],
+        "properties": { "error": { "const": "body_too_large" } }
+      },
+      "JsonRequired": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["error"],
+        "properties": { "error": { "const": "json_required" } }
+      },
       "Profile": {
         "$defs": {
           "nonBlank": {
