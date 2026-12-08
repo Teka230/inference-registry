@@ -46,7 +46,7 @@ export function createDiscoveryApi(store: SnapshotStore, configured: DiscoverySo
       res.writeHead(status,{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'});
       res.end(JSON.stringify(body));
     };
-    if (req.socket.remoteAddress !== '127.0.0.1' || req.headers.origin ||
+    if (req.socket.remoteAddress !== '127.0.0.1' || req.headers.origin || req.headers['sec-fetch-site']==='cross-site' ||
       !/^(127\.0\.0\.1|localhost)(:\d+)?$/.test(req.headers.host??'')) return send(403,{error:'local_only'});
     if (typeof req.headers.authorization !== 'string' ||
       !timingSafeEqual(hash(req.headers.authorization),expected)) return send(401,{error:'unauthorized'});

@@ -21,7 +21,7 @@ The published profile schema and the closed validator agree on closed fields, en
 
 ## API and implementation
 
-A pure local registry core supplies profile reads and matching. The default HTTP service is a thin read-only wrapper over that core. No profile writes, tool calls, remote URLs, model calls, prompt execution, credential handling or process spawning are included. The local input file must contain only sanitized metadata. Passive adapters report observations and explicit discovery errors. They do not authorize or qualify. Active probes stay separate and opt-in. The read-only consumer binds one scope and does not refresh discovery.
+A pure local registry core supplies profile reads and matching. The default HTTP service is a thin read-only wrapper over that core. It accepts a peer of 127.0.0.1, requires a loopback Host, and refuses Origin or cross-site fetch metadata. No profile writes, tool calls, remote URLs, model calls, prompt execution, credential handling or process spawning are included. The local input file must contain only sanitized metadata. Passive adapters report observations and explicit discovery errors. They do not authorize or qualify. Active probes stay separate and opt-in. The read-only consumer binds one scope and does not refresh discovery.
 
 ## External references (design only)
 

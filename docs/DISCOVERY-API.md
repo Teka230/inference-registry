@@ -2,8 +2,9 @@
 
 createDiscoveryApi is a separate, opt-in Node HTTP server factory. The caller supplies
 a snapshot store, trusted adapter instances, fixed scopes and lifetimes, and a high
-entropy bearer token (at least 32 bytes). Bind it to 127.0.0.1. This is a local
-single-trust-domain alpha, not multi-tenant authentication.
+entropy bearer token (at least 32 bytes). Bind it to 127.0.0.1. The peer must be
+127.0.0.1, and a cross-site fetch metadata header is refused before the bearer is
+checked. This is a local single-trust-domain alpha, not multi-tenant authentication.
 
 - GET /v1/discovery/sources: configured sources and refresh status.
 - GET /v1/discovery/sources/{id}: resolved passive view, or null before discovery.
