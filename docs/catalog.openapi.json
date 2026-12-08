@@ -283,7 +283,7 @@
             }
           },
           "409": {
-            "description": "This scope is already refreshing, or four refreshes are in flight",
+            "description": "This scope has a live refresh claim, or the shared snapshot store already holds four claims",
             "content": {
               "application/json": {
                 "schema": {

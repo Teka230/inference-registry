@@ -2,6 +2,12 @@ import { DatabaseSync } from 'node:sqlite';
 import { makeSnapshot, type Snapshot } from './snapshot.ts';
 
 const validKey = (v: string) => /^[a-f0-9]{64}$/.test(v);
+const validOwner = (v: string) => /^[A-Za-z0-9._~-]{1,64}$/.test(v);
+function instant(now: number) {
+  const at = new Date(now).toISOString();
+  if (!Number.isFinite(Date.parse(at))) throw new Error('invalid refresh claim');
+  return at;
+}
 function decode(row: any): Snapshot {
   const snapshot = makeSnapshot(JSON.parse(row.payload));
   if (snapshot.snapshotId !== row.id || snapshot.scopeKey !== row.scope_key ||
@@ -14,16 +20,19 @@ export function openSnapshotStore(path: string) {
   try {
     db.exec('PRAGMA busy_timeout=2000;');
     const version = Number(db.prepare('PRAGMA user_version').get()?.user_version);
-    if (version === 0) db.exec(`BEGIN IMMEDIATE;
-      CREATE TABLE IF NOT EXISTS discovery_snapshots (
+    const snapshots = `CREATE TABLE IF NOT EXISTS discovery_snapshots (
         id TEXT PRIMARY KEY, scope_key TEXT NOT NULL, adapter_id TEXT NOT NULL,
         observed_at TEXT NOT NULL, expires_at TEXT NOT NULL, payload TEXT NOT NULL
       ) STRICT;
       CREATE INDEX IF NOT EXISTS discovery_scope_idx
-        ON discovery_snapshots(scope_key, adapter_id, observed_at DESC);
-      PRAGMA user_version=1;
-      COMMIT;`);
-    else if (version !== 1) throw new Error('unsupported store version');
+        ON discovery_snapshots(scope_key, adapter_id, observed_at DESC);`;
+    const leases = `CREATE TABLE IF NOT EXISTS refresh_leases (
+        scope_key TEXT PRIMARY KEY, owner TEXT NOT NULL, expires_at TEXT NOT NULL
+      ) STRICT;`;
+    const migrate = (sql: string) => db.exec('BEGIN IMMEDIATE;'+sql+'PRAGMA user_version=2;COMMIT;');
+    if (version === 0) migrate(snapshots+leases);
+    else if (version === 1) migrate(leases);
+    else if (version !== 2) throw new Error('unsupported store version');
   } catch (error) { db.close(); throw error; }
   const insert = db.prepare(`INSERT INTO discovery_snapshots
     (id,scope_key,adapter_id,observed_at,expires_at,payload)
@@ -56,6 +65,28 @@ export function openSnapshotStore(path: string) {
       const rows = latest.all(scopeKey,at,at);
       if (rows.length > 1024) throw new Error('too many current snapshots');
       return rows.map(decode);
+    },
+    claimRefresh(scopeKey: string, owner: string, ttlMs: number, now = Date.now()) {
+      if (!validKey(scopeKey) || !validOwner(owner) || !Number.isSafeInteger(ttlMs) || ttlMs < 1000 || ttlMs > 30000 || !Number.isFinite(now))
+        throw new Error('invalid refresh claim');
+      const at = instant(now);
+      db.exec('BEGIN IMMEDIATE');
+      try {
+        db.prepare('DELETE FROM refresh_leases WHERE expires_at<=?').run(at);
+        if (db.prepare('SELECT owner FROM refresh_leases WHERE scope_key=?').get(scopeKey)) { db.exec('ROLLBACK'); return false; }
+        if (Number(db.prepare('SELECT COUNT(*) AS n FROM refresh_leases').get().n) >= 4) { db.exec('ROLLBACK'); return false; }
+        db.prepare('INSERT INTO refresh_leases (scope_key,owner,expires_at) VALUES (?,?,?)').run(scopeKey,owner,instant(now+ttlMs));
+        db.exec('COMMIT');
+        return true;
+      } catch (error) { try { db.exec('ROLLBACK'); } catch { /* already closed */ } throw error; }
+    },
+    releaseRefresh(scopeKey: string, owner: string) {
+      if (!validKey(scopeKey) || !validOwner(owner)) throw new Error('invalid refresh claim');
+      db.prepare('DELETE FROM refresh_leases WHERE scope_key=? AND owner=?').run(scopeKey,owner);
+    },
+    refreshClaimed(scopeKey: string, now = Date.now()) {
+      if (!validKey(scopeKey) || !Number.isFinite(now)) throw new Error('invalid refresh claim');
+      return Boolean(db.prepare('SELECT 1 AS ok FROM refresh_leases WHERE scope_key=? AND expires_at>?').get(scopeKey,instant(now)));
     },
     close() { db.close(); }
   };
