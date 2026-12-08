@@ -198,7 +198,10 @@ export function createRegistryConsumer(options: {
       rejectInvalid(() => searchCatalog([], query));
       const body = await catalog('/v1/catalog/search', query);
       if (!object(body) || body.schemaVersion !== 'compatibility-search/v1' || typeof body.asOf !== 'string' ||
-          !Array.isArray(body.results)) fail('invalid_registry_response');
+          !Array.isArray(body.results) || body.results.some((row: unknown) => !object(row) || !object(row.scope) ||
+            (['consumerRef', 'workspaceRef', 'accountRef', 'sessionRef'] as const).some(k => !Object.hasOwn(row.scope, k))))
+        fail('invalid_registry_response');
+      if (body.results.some((row: {scope: unknown}) => !inScope(row.scope, scope))) fail('scope_mismatch');
       return structuredClone(body);
     },
   };

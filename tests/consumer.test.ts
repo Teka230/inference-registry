@@ -103,6 +103,8 @@ test('catalog reads stay inside the bound scope and never refresh', async () => 
     const after = await client.search({ required: ['output.text'] });
     assert.equal(after.results[0].status, 'candidate');
     assert.equal(after.results[0].eligible, false);
+    assert.equal(after.results[0].scope.consumerRef, example.scope.consumerRef);
+    assert.equal(after.results[0].scope.workspaceRef, null);
     const matrix = await client.compare({ capabilityIds: ['output.text'] });
     assert.equal(matrix.rows[0].cells[0].status, 'discovered');
     assert.equal(matrix.rows[0].cells[0].eligible, false);
@@ -115,6 +117,7 @@ test('catalog reads stay inside the bound scope and never refresh', async () => 
 });
 
 test('consumer rejects mismatched taxonomy, grants, foreign scopes and oversized bodies', async () => {
+  let searchCalls = 0;
   const client = createRegistryConsumer({
     registryPort: 9, catalogPort: 9, token, scope,
     fetcher: async (url) => {
@@ -128,11 +131,18 @@ test('consumer rejects mismatched taxonomy, grants, foreign scopes and oversized
         schemaVersion: 'capability-matrix/v1', asOf: '2026-12-01T00:00:00.000Z', rows: [],
         columns: [{ scope: { ...example.scope, workspaceRef: 'other' } }],
       });
+      if (path === '/v1/catalog/search') {
+        searchCalls++;
+        const scope = searchCalls === 1 ? { consumerRef: example.scope.consumerRef } : { ...example.scope, workspaceRef: 'other' };
+        return json({ schemaVersion: 'compatibility-search/v1', asOf: '2026-12-01T00:00:00.000Z', results: [{ scope }] });
+      }
       return json('x'.repeat(2 * 1024 * 1024));
     },
   });
   await assert.rejects(() => client.taxonomy(), /taxonomy_mismatch/);
   await assert.rejects(() => client.observation('fixture'), /discovery_grant_rejected/);
   await assert.rejects(() => client.compare({ capabilityIds: ['output.text'] }), /scope_mismatch/);
-  await assert.rejects(() => client.search({ required: ['output.text'] }), /response_too_large/);
+  await assert.rejects(() => client.search({ required: ['output.text'] }), /invalid_registry_response/);
+  await assert.rejects(() => client.search({ required: ['output.text'] }), /scope_mismatch/);
+  await assert.rejects(() => client.profiles(), /response_too_large/);
 });
