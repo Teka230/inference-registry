@@ -9,11 +9,13 @@
 | IR-4 | Effective profile resolution, typed constraints, freshness, scoped qualification and authorization | Fixture implementation |
 | IR-5 | API contract stabilization, comparison, MCP and consumer SDK | Fixture implementation; consumer client is IR-7A |
 | IR-6 | Explorer UI and adapter conformance test suite | Fixture implementation; browser DOM not qualified |
-| IR-7 | Real-world integrations and security hardening | IR-7A consumer and IR-7B catalog contract; live integration not started |
+| IR-7 | Real-world integrations and security hardening | IR-7A consumer, IR-7B catalog contract, IR-7C profile schema alignment; live integration not started |
 
 IR-2 through IR-6 on main are local fixture implementations. They do not prove an installed
 engine version. Antigravity, Cursor and Vibe are not separate adapters; an ACP fixture is not
 a qualification of those products. IR-7A is a scoped read-only consumer. IR-7B publishes the opt-in catalog HTTP contract.
-Live integration remains unstarted.
+IR-7C aligns the published profile schema with the closed validator where JSON Schema can
+express the rule. Calendar validity, expiry order and same-scope fingerprints stay in the
+validator. Live integration remains unstarted.
 
 Release gates: conformance tests for every adapter, no fabricated capability claims, evidence provenance, documented security boundary, independent consumer integration. No inference quota consumption without explicit opt-in. No orchestration runtime in the registry.
