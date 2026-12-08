@@ -19,6 +19,7 @@ export const toolDefinitions=[
 ];
 const allowed:Record<string,string[]>={registry_taxonomy:[],registry_compare:['profileIds','allowEmulated','capabilityIds'],
   registry_search:['profileIds','allowEmulated','required','preferred','resources','limits']};
+const bindingKeys=['consumerRef','workspaceRef','accountRef','sessionRef'] as const;
 
 export function createRegistryTools(options:{port?:number;token:string;scope:Scope;fetcher?:typeof fetch}) {
   const port=options.port??8789;
@@ -30,7 +31,16 @@ export function createRegistryTools(options:{port?:number;token:string;scope:Sco
     ['workspaceRef','accountRef','sessionRef'].some(k=>Object.hasOwn(scope,k)&&scope[k]!==null&&
       (typeof scope[k]!=='string'||!scope[k].trim()))) throw new Error('invalid fixed scope');
   const fetcher=options.fetcher??fetch, token=options.token;
+  const expected={consumerRef:scope.consumerRef,workspaceRef:scope.workspaceRef,accountRef:scope.accountRef??null,sessionRef:scope.sessionRef??null};
   const error=(code:string)=>({isError:true,content:[{type:'text',text:code}]});
+  const scopedRows=(rows:unknown)=>{
+    if(!Array.isArray(rows)) return 'invalid_registry_response';
+    for(const row of rows) {
+      if(!object(row)||!object(row.scope)||bindingKeys.some(k=>!Object.hasOwn(row.scope,k))) return 'invalid_registry_response';
+      if(bindingKeys.some(k=>row.scope[k]!==expected[k])) return 'scope_mismatch';
+    }
+    return '';
+  };
   return {
     list:()=>structuredClone(toolDefinitions),
     async call(name:string,args:unknown={}) {
@@ -57,6 +67,8 @@ export function createRegistryTools(options:{port?:number;token:string;scope:Sco
           const data=JSON.parse(Buffer.concat(chunks).toString('utf8'));
           if(!object(data)||data.schemaVersion!==(name==='registry_compare'?'capability-matrix/v1':'compatibility-search/v1'))
             return error('invalid_registry_response');
+          const refusal=scopedRows(name==='registry_compare'?data.columns:data.results);
+          if(refusal) return error(refusal);
           return {content:[{type:'text',text:JSON.stringify(data)}],structuredContent:data};
         } finally {await reader.cancel().catch(()=>{});reader.releaseLock();}
       } catch {return error('registry_unavailable');}

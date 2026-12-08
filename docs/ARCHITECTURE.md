@@ -4,6 +4,8 @@
 
 The registry describes concrete inference access paths. One profile represents an engine, connector, model (if known), version, execution profile, account reference, consumer, workspace and optional session. The same model can appear in many profiles. Registry clients own decisions and execution; discovery and matching are separate from active qualification. An engine runtime must revalidate effective permissions and availability before executing anything.
 
+This repository is Inference Registry: discovery, descriptions, capabilities, provenance and consultation. Inference Connect is the separate surface for real integrations, protocols, sessions and execution. Inference UI is the separate surface for presenting and using those descriptions. The local Explorer is a fixture viewer inside this repository, not that UI product.
+
 ## Data model
 
 - Capability definition: stable identifier, scope, priority, qualification criterion. P0 means early consumer importance, not mandatory engine support.
