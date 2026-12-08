@@ -5,6 +5,8 @@ be disjoint. Required resource references use exact kind/ref pairs. Numeric filt
 minContextTokens, minOutputTokens, maxLatencyMs and minRemainingRequests.
 
 Search returns eligible, candidate, unknown or excluded for each in-scope profile.
+Every result includes that profile's scope. The consumer refuses a result whose
+consumer, workspace, account or session differs from its binding.
 Known denial, failure, unavailability, unsupported capability or insufficient
 known limit excludes; missing support/inventory/measurement is unknown. A candidate
 has the requested support/claims but is not qualified to execute. The only eligible

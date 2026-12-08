@@ -6,8 +6,9 @@ discovery, call a model, select a provider, or accept a provider credential. The
 is a host-injected local token, not an account secret.
 
 Pass numeric ports only. Every request uses `127.0.0.1`. A caller-supplied `scope` is rejected;
-the host binding is added by the client. Profiles, sources and comparison columns outside that
-binding are omitted or refused. A missing profile and an out-of-scope profile both return null.
+the host binding is added by the client. Profiles, sources, comparison columns and search
+results outside that binding are omitted or refused. A search result must carry the four
+binding fields. A missing profile and an out-of-scope profile both return null.
 
 Catalog search and comparison validate the request locally, then require the response
 `schemaVersion`. Those HTTP shapes are documented in docs/catalog.openapi.json. Taxonomy bytes must match the copy shipped with this client. A passive

@@ -50,7 +50,7 @@ export function searchCatalog(entries: readonly CatalogEntry[], request: unknown
       required.every(id=>matrix.rows.find(r=>r.id===id)!.cells[i].eligible);
     const status=checks.some(c=>c.state==='unsatisfied')?'excluded':
       checks.some(c=>c.state==='unknown')?'unknown':eligible?'eligible':'candidate';
-    return {profileId:column.profileId,origin:column.origin,status,eligible:status==='eligible',
+    return {profileId:column.profileId,origin:column.origin,scope:column.scope,status,eligible:status==='eligible',
       required:checks,preferred:preferred.map(capability)};
   });
   return {schemaVersion:'compatibility-search/v1',asOf:matrix.asOf,results};

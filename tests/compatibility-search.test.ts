@@ -23,9 +23,11 @@ function qualified() {
   return trustedEntry(p);
 }
 test('search separates potential candidates from qualified eligibility',()=>{
-  const results=searchCatalog([observed(),qualified()],q,now).results;
+  const entries=[observed(),qualified()];
+  const results=searchCatalog(entries,q,now).results;
   assert.deepEqual(results.map(r=>r.status),['candidate','eligible']);
   assert.deepEqual(results.map(r=>r.eligible),[false,true]);
+  assert.deepEqual(results.map(r=>r.scope),entries.map(e=>e.profile.scope));
 });
 test('limits use only selected model; missing measurements remain unknown',()=>{
   const e=observed();
