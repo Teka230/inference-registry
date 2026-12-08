@@ -4,11 +4,16 @@
 | --- | --- | --- |
 | IR-0 | Taxonomy and versioned profile schema | Alpha candidate |
 | IR-1 | Read-only registry core and deterministic matching | Initial implementation |
-| IR-2 | Observation and resource descriptors, adapter SDK, evidence resolution, SQLite persistence | Planned |
-| IR-3 | Passive discovery: Ollama, Codex App Server, Antigravity, Cursor, Vibe, model API catalogs | Planned |
-| IR-4 | Effective profile resolution, typed constraints, freshness, scoped qualification and authorization | Planned |
-| IR-5 | API contract stabilization, comparison, MCP and consumer SDK | Planned |
-| IR-6 | Explorer UI and adapter conformance test suite | Planned |
-| IR-7 | Real-world integrations and security hardening | Planned |
+| IR-2 | Observation and resource descriptors, adapter SDK, evidence resolution, SQLite persistence | Fixture implementation |
+| IR-3 | Passive discovery: Ollama, Codex App Server, ACP, MCP tools, model API catalogs | Fixture implementation |
+| IR-4 | Effective profile resolution, typed constraints, freshness, scoped qualification and authorization | Fixture implementation |
+| IR-5 | API contract stabilization, comparison, MCP and consumer SDK | Fixture implementation; consumer client is IR-7A |
+| IR-6 | Explorer UI and adapter conformance test suite | Fixture implementation; browser DOM not qualified |
+| IR-7 | Real-world integrations and security hardening | IR-7A read-only consumer started; live integration not started |
+
+IR-2 through IR-6 on main are local fixture implementations. They do not prove an installed
+engine version. Antigravity, Cursor and Vibe are not separate adapters; an ACP fixture is not
+a qualification of those products. IR-7A is a scoped read-only consumer. Live integration remains
+unstarted.
 
 Release gates: conformance tests for every adapter, no fabricated capability claims, evidence provenance, documented security boundary, independent consumer integration. No inference quota consumption without explicit opt-in. No orchestration runtime in the registry.

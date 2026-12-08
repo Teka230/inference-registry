@@ -10,8 +10,10 @@ Inference Registry is an experimental, provider-neutral capability catalog for i
 - A context-scoped profile schema separating support, availability, authorization and qualification.
 - A deterministic compatibility matcher with explicit exclusion reasons.
 - A local read-only JSON API and embeddable core.
+- Opt-in fixture surfaces for passive discovery, SQLite snapshots, catalog comparison, MCP and a local Explorer.
+- A scoped read-only consumer client. See [consumer SDK](docs/CONSUMER-SDK.md).
 
-It is **not** an inference gateway, agent runner, prompt rewriting service, policy enforcement sandbox or orchestrator. It does not execute prompts. It does not assert that a discovered model or tool is safe or usable.
+It is **not** an inference gateway, agent runner, prompt rewriting service, policy enforcement sandbox or orchestrator. It does not execute prompts. It does not assert that a discovered model or tool is safe or usable. Fixture discovery is not a qualification of an installed engine.
 
 ## Quick start
 
@@ -51,10 +53,10 @@ The example is excluded. It is not a measurement of a real engine. The matcher n
 | GET | `/v1/profiles/{id}` | A specific profile |
 | POST | `/v1/match` | Required and preferred capability matching |
 
-See [architecture](docs/ARCHITECTURE.md), [roadmap](docs/ROADMAP.md), [API contract](docs/openapi.json) and [contribution guide](CONTRIBUTING.md).
+See [architecture](docs/ARCHITECTURE.md), [roadmap](docs/ROADMAP.md), [consumer SDK](docs/CONSUMER-SDK.md), [API contract](docs/openapi.json) and [contribution guide](CONTRIBUTING.md).
 
 ## Security and maturity
 
-Version **0.1.0-alpha.0**. Local development only. No live engine discovery, active qualification, SQLite storage, MCP server, authentication or multi-tenant access control yet. The loader trusts the supplied local profile file and proof references; it does not authenticate external evidence. Scope matching is not a security boundary. Do not expose the HTTP service outside a single trusted local environment or load sensitive data. The API rejects browser Origin headers and binds loopback by default. See [SECURITY.md](SECURITY.md).
+Version **0.1.0-alpha.0**. Local development only. IR-2 through IR-6 are fixture implementations: passive discovery, SQLite snapshots, catalog comparison, an MCP stdio bridge and a local Explorer. None of them qualifies an installed engine. `npm start` remains the unauthenticated read-only registry. The discovery server is a separate opt-in listener with a local bearer token. There is no multi-tenant access control and no active qualification. The loader trusts the supplied local profile file and proof references; it does not authenticate external evidence. Scope matching is not a security boundary. Do not expose any HTTP service outside a single trusted local environment or load sensitive data. The read-only API rejects browser Origin headers and binds loopback by default. See [SECURITY.md](SECURITY.md).
 
 License: Apache-2.0. No third-party engine implementation is bundled.
