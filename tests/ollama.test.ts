@@ -23,6 +23,7 @@ test('loopback metadata requests never invoke inference', async () => {
     assert.equal(r.profile.resourceInventories.models.state, 'complete');
     assert.equal(r.profile.capabilities['input.image'].availability, 'unknown');
     assert.equal(r.profile.capabilities['tool.function_call'].qualification, 'untested');
+    assert.deepEqual(r.resources, []);
   } finally { server.closeAllConnections(); await new Promise<void>(r => server.close(() => r())); }
 });
 test('failed enumeration differs from empty tags', async () => {
@@ -41,4 +42,23 @@ test('never inspects an unlisted model and refuses redirect following', async ()
     return Response.json({ models: [{ name: 'other' }] });
   } }), scope, 'p');
   assert.equal(r.status, 'ok'); assert.equal(count, 1);
+});
+test('one architecture context_length is a passive descriptor', async () => {
+  const body = { capabilities: ['completion'], model_info: { 'general.architecture': 'llama', 'llama.context_length': 8192 },
+    modelfile: 'FROM /Users/matt/.ollama/secret\nPARAMETER num_ctx 4096', parameters: 'num_ctx 111' };
+  const r = await runDiscovery(ollamaAdapter({ port: 9, fetcher: async url =>
+    Response.json(String(url).endsWith('/api/tags') ? { models: [{ name: 'fixture:latest' }] } : body) }), scope, 'p');
+  assert.equal(r.status, 'ok'); if (r.status !== 'ok') return;
+  assert.deepEqual(r.resources, [{ kind: 'models', ref: 'fixture:latest', metadata: { contextTokens: 8192 } }]);
+  assert.equal(JSON.stringify(r).includes('/Users/'), false);
+  assert.equal(JSON.stringify(r).includes('num_ctx'), false);
+});
+test('conflicting or free-form context claims stay unknown', async () => {
+  for (const model_info of [{ 'llama.context_length': 8192, 'qwen2.context_length': 4096 },
+    { 'llama.context_length': '8192' }, { 'tokenizer.ggml.context_length': 8192 }, {}]) {
+    const r = await runDiscovery(ollamaAdapter({ port: 9, fetcher: async url =>
+      Response.json(String(url).endsWith('/api/tags') ? { models: [{ name: 'fixture:latest' }] } :
+        { capabilities: ['completion'], parameters: 'num_ctx 4096', model_info }) }), scope, 'p');
+    assert.equal(r.status, 'ok'); if (r.status === 'ok') assert.deepEqual(r.resources, []);
+  }
 });

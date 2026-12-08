@@ -11,5 +11,8 @@ makeSnapshot validates provenance and computes a canonical content SHA-256 and
 a separate hash of the full scope. Neither hash is an attestation; the caller
 must bind the real connection and fingerprint. The lifetime is an observation
 freshness window, not a qualification lifetime. Passive snapshots never confer
-authorization or active qualification. This first contract does not yet enrich
-existing adapters with per-resource metadata.
+authorization or active qualification. Models.dev copies limit.context and
+limit.output for the selected listed model. Ollama copies a single model_info
+architecture.context_length the same way and drops Modelfile text. Codex, ACP
+and MCP still omit per-resource numeric metadata. Listing a resource does not
+mark it selectable or invocable.
