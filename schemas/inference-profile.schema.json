@@ -1,79 +1,111 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:inference-registry:inference-profile:v1",
+  "$defs": {
+    "nonBlank": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "nullableNonBlank": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "\\S"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+    },
+    "evidenceItem": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "documentation",
+            "catalog",
+            "configuration",
+            "protocol",
+            "contract_test",
+            "live_probe",
+            "observation"
+          ]
+        },
+        "ref": {
+          "$ref": "#/$defs/nonBlank"
+        },
+        "observedAt": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "scopeFingerprint": {
+          "$ref": "#/$defs/nonBlank"
+        },
+        "expiresAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+        }
+      },
+      "required": [
+        "kind",
+        "ref",
+        "observedAt",
+        "scopeFingerprint"
+      ],
+      "additionalProperties": false
+    }
+  },
   "type": "object",
   "properties": {
     "schemaVersion": {
       "const": "inference-profile/v1"
     },
     "id": {
-      "type": "string",
-      "minLength": 1
+      "$ref": "#/$defs/nonBlank"
     },
     "scope": {
       "type": "object",
       "properties": {
         "engineId": {
-          "type": "string",
-          "minLength": 1
+          "$ref": "#/$defs/nonBlank"
         },
         "connectorId": {
-          "type": "string",
-          "minLength": 1
+          "$ref": "#/$defs/nonBlank"
         },
         "engineVersion": {
-          "type": [
-            "string",
-            "null"
-          ]
+          "$ref": "#/$defs/nullableNonBlank"
         },
         "protocolVersion": {
-          "type": [
-            "string",
-            "null"
-          ]
+          "$ref": "#/$defs/nullableNonBlank"
         },
         "providerId": {
-          "type": [
-            "string",
-            "null"
-          ]
+          "$ref": "#/$defs/nullableNonBlank"
         },
         "modelId": {
-          "type": [
-            "string",
-            "null"
-          ]
+          "$ref": "#/$defs/nullableNonBlank"
         },
         "profileId": {
-          "type": "string",
-          "minLength": 1
+          "$ref": "#/$defs/nonBlank"
         },
         "accountRef": {
-          "type": [
-            "string",
-            "null"
-          ]
+          "$ref": "#/$defs/nullableNonBlank"
         },
         "consumerRef": {
-          "type": "string",
-          "minLength": 1
+          "$ref": "#/$defs/nonBlank"
         },
         "workspaceRef": {
-          "type": [
-            "string",
-            "null"
-          ]
+          "$ref": "#/$defs/nullableNonBlank"
         },
         "sessionRef": {
-          "type": [
-            "string",
-            "null"
-          ]
+          "$ref": "#/$defs/nullableNonBlank"
         },
         "fingerprint": {
-          "type": "string",
-          "minLength": 1
+          "$ref": "#/$defs/nonBlank"
         }
       },
       "required": [
@@ -93,8 +125,7 @@
       "additionalProperties": false
     },
     "observedAt": {
-      "type": "string",
-      "format": "date-time"
+      "$ref": "#/$defs/timestamp"
     },
     "capabilities": {
       "type": "object",
@@ -232,46 +263,7 @@
           "evidence": {
             "type": "array",
             "items": {
-              "type": "object",
-              "properties": {
-                "kind": {
-                  "enum": [
-                    "documentation",
-                    "catalog",
-                    "configuration",
-                    "protocol",
-                    "contract_test",
-                    "live_probe",
-                    "observation"
-                  ]
-                },
-                "ref": {
-                  "type": "string",
-                  "minLength": 1
-                },
-                "observedAt": {
-                  "type": "string",
-                  "format": "date-time"
-                },
-                "scopeFingerprint": {
-                  "type": "string",
-                  "minLength": 1
-                },
-                "expiresAt": {
-                  "type": [
-                    "string",
-                    "null"
-                  ],
-                  "format": "date-time"
-                }
-              },
-              "required": [
-                "kind",
-                "ref",
-                "observedAt",
-                "scopeFingerprint"
-              ],
-              "additionalProperties": false
+              "$ref": "#/$defs/evidenceItem"
             }
           }
         },
@@ -321,6 +313,28 @@
                 }
               }
             }
+          },
+          {
+            "if": {
+              "properties": {
+                "qualification": {
+                  "const": "passed"
+                }
+              },
+              "required": [
+                "qualification"
+              ]
+            },
+            "then": {
+              "properties": {
+                "support": {
+                  "enum": [
+                    "native",
+                    "emulated"
+                  ]
+                }
+              }
+            }
           }
         ]
       }
@@ -356,54 +370,14 @@
           "refs": {
             "type": "array",
             "items": {
-              "type": "string",
-              "minLength": 1
+              "$ref": "#/$defs/nonBlank"
             },
             "uniqueItems": true
           },
           "evidence": {
             "type": "array",
             "items": {
-              "type": "object",
-              "properties": {
-                "kind": {
-                  "enum": [
-                    "documentation",
-                    "catalog",
-                    "configuration",
-                    "protocol",
-                    "contract_test",
-                    "live_probe",
-                    "observation"
-                  ]
-                },
-                "ref": {
-                  "type": "string",
-                  "minLength": 1
-                },
-                "observedAt": {
-                  "type": "string",
-                  "format": "date-time"
-                },
-                "scopeFingerprint": {
-                  "type": "string",
-                  "minLength": 1
-                },
-                "expiresAt": {
-                  "type": [
-                    "string",
-                    "null"
-                  ],
-                  "format": "date-time"
-                }
-              },
-              "required": [
-                "kind",
-                "ref",
-                "observedAt",
-                "scopeFingerprint"
-              ],
-              "additionalProperties": false
+              "$ref": "#/$defs/evidenceItem"
             }
           }
         },
