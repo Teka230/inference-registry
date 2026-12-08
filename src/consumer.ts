@@ -27,9 +27,12 @@ function boundScope(scope: ConsumerScope): Binding {
     accountRef: scope.accountRef ?? null, sessionRef: scope.sessionRef ?? null,
   });
 }
+const bindingKeys = ['consumerRef', 'workspaceRef', 'accountRef', 'sessionRef'] as const;
+function completeBinding(candidate: unknown): candidate is Record<string, unknown> {
+  return object(candidate) && bindingKeys.every(k => Object.hasOwn(candidate, k));
+}
 function inScope(candidate: unknown, scope: Binding) {
-  return object(candidate) && (['consumerRef', 'workspaceRef', 'accountRef', 'sessionRef'] as const)
-    .every(k => (candidate[k] ?? null) === scope[k]);
+  return completeBinding(candidate) && bindingKeys.every(k => candidate[k] === scope[k]);
 }
 function rejectInvalid(check: () => unknown) {
   try { check(); } catch { fail('invalid_consumer_request'); }
@@ -150,7 +153,7 @@ export function createRegistryConsumer(options: {
       if (!Array.isArray(body) || body.length > 128) fail('invalid_registry_response');
       const sources = [];
       for (const item of body) {
-        if (!object(item) || !pathId(item.id) || !pathId(item.adapterId) || typeof item.refreshing !== 'boolean' || !object(item.scope))
+        if (!object(item) || !pathId(item.id) || !pathId(item.adapterId) || typeof item.refreshing !== 'boolean' || !completeBinding(item.scope))
           fail('invalid_registry_response');
         if (!inScope(item.scope, scope)) continue;
         sources.push({ id: item.id, adapterId: item.adapterId, refreshing: item.refreshing, scope: structuredClone(item.scope) });
@@ -188,7 +191,7 @@ export function createRegistryConsumer(options: {
       const body = await catalog('/v1/catalog/compare', query);
       if (!object(body) || body.schemaVersion !== 'capability-matrix/v1' || typeof body.asOf !== 'string' ||
           !Array.isArray(body.columns) || !Array.isArray(body.rows) ||
-          body.columns.some((column: unknown) => !object(column) || !object(column.scope)))
+          body.columns.some((column: unknown) => !object(column) || !completeBinding(column.scope)))
         fail('invalid_registry_response');
       if (body.columns.some((column: {scope: unknown}) => !inScope(column.scope, scope))) fail('scope_mismatch');
       return structuredClone(body);
@@ -198,8 +201,7 @@ export function createRegistryConsumer(options: {
       rejectInvalid(() => searchCatalog([], query));
       const body = await catalog('/v1/catalog/search', query);
       if (!object(body) || body.schemaVersion !== 'compatibility-search/v1' || typeof body.asOf !== 'string' ||
-          !Array.isArray(body.results) || body.results.some((row: unknown) => !object(row) || !object(row.scope) ||
-            (['consumerRef', 'workspaceRef', 'accountRef', 'sessionRef'] as const).some(k => !Object.hasOwn(row.scope, k))))
+          !Array.isArray(body.results) || body.results.some((row: unknown) => !object(row) || !completeBinding(row.scope)))
         fail('invalid_registry_response');
       if (body.results.some((row: {scope: unknown}) => !inScope(row.scope, scope))) fail('scope_mismatch');
       return structuredClone(body);

@@ -146,3 +146,22 @@ test('consumer rejects mismatched taxonomy, grants, foreign scopes and oversized
   await assert.rejects(() => client.search({ required: ['output.text'] }), /scope_mismatch/);
   await assert.rejects(() => client.profiles(), /response_too_large/);
 });
+
+test('comparison distinguishes a missing binding field from explicit null', async () => {
+  let calls = 0;
+  const client = createRegistryConsumer({
+    registryPort: 9, catalogPort: 9, token, scope,
+    fetcher: async () => {
+      calls++;
+      const columnScope = calls === 1
+        ? { consumerRef: example.scope.consumerRef, accountRef: null, sessionRef: null }
+        : calls === 2 ? example.scope : { ...example.scope, workspaceRef: 'other' };
+      return json({ schemaVersion: 'capability-matrix/v1', asOf: '2026-12-01T00:00:00.000Z', rows: [], columns: [{ scope: columnScope }] });
+    },
+  });
+  await assert.rejects(() => client.compare({ capabilityIds: ['output.text'] }), /invalid_registry_response/);
+  const accepted = await client.compare({ capabilityIds: ['output.text'] });
+  assert.equal(accepted.columns[0].scope.workspaceRef, null);
+  assert.equal(accepted.columns[0].scope.accountRef, null);
+  await assert.rejects(() => client.compare({ capabilityIds: ['output.text'] }), /scope_mismatch/);
+});
