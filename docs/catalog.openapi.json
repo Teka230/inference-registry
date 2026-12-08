@@ -1,0 +1,1053 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Inference Registry catalog",
+    "version": "0.1.0-alpha.0",
+    "description": "Opt-in loopback catalog. Bearer auth is a single local trust token, not a provider credential. Reading does not refresh discovery and does not call a model. Responses are advisory and are not execution authorization."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8789"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "paths": {
+    "/v1/discovery/sources": {
+      "get": {
+        "operationId": "listDiscoverySources",
+        "responses": {
+          "200": {
+            "description": "Configured sources. This read does not refresh.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DiscoverySource"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A body is not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BodyNotAllowed"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or wrong local bearer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not a loopback request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalOnly"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/discovery/sources/{id}": {
+      "get": {
+        "operationId": "readDiscoverySource",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._~-]+$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resolved passive view, or null before any discovery.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Observation"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A body is not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BodyNotAllowed"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or wrong local bearer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not a loopback request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalOnly"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown source",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFound"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The snapshot store threw while resolving this source",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiscoveryStoreError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "rejectDiscoverySourceWrite",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._~-]+$"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "A body is not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BodyNotAllowed"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or wrong local bearer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not a loopback request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalOnly"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown source",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFound"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "This source cannot be written. Refresh is a separate route.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MethodNotAllowed"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/discovery/sources/{id}/refresh": {
+      "post": {
+        "operationId": "refreshDiscoverySource",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._~-]+$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Explicit metadata refresh succeeded. This is not a qualification.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefreshOk"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A body is not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BodyNotAllowed"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or wrong local bearer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not a loopback request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalOnly"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown source",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFound"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "This scope is already refreshing, or four refreshes are in flight",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefreshBusy"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The snapshot store threw while recording the refresh",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiscoveryStoreError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Discovery failed and an empty passive snapshot superseded older claims",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefreshFailed"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "rejectDiscoveryRefreshRead",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._~-]+$"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "A body is not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BodyNotAllowed"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or wrong local bearer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not a loopback request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalOnly"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown source",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFound"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Refresh accepts POST only",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MethodNotAllowed"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/catalog/compare": {
+      "post": {
+        "operationId": "compareCatalog",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompareRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Capability matrix. Discovery columns are not qualified offers.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CapabilityMatrix"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is invalid, or the scope selects too many profiles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompareRejected"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or wrong local bearer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not a loopback request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalOnly"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body larger than 64 KiB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BodyTooLarge"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "JSON is required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JsonRequired"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The catalog store threw while reading observations",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogReadFailed"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/catalog/search": {
+      "post": {
+        "operationId": "searchCatalog",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Compatibility search. A candidate is not eligible to execute.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompatibilitySearch"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is invalid, or the scope selects too many profiles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompareRejected"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or wrong local bearer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not a loopback request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalOnly"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body larger than 64 KiB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BodyTooLarge"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "JSON is required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JsonRequired"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The catalog store threw while reading observations",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogReadFailed"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Local catalog token of at least 32 bytes. Not a model-provider credential."
+      }
+    },
+    "schemas": {
+      "ErrorObject": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        }
+      },
+      "Unauthorized": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ErrorObject"
+          }
+        ],
+        "properties": {
+          "error": {
+            "const": "unauthorized"
+          }
+        }
+      },
+      "LocalOnly": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ErrorObject"
+          }
+        ],
+        "properties": {
+          "error": {
+            "const": "local_only"
+          }
+        }
+      },
+      "NotFound": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ErrorObject"
+          }
+        ],
+        "properties": {
+          "error": {
+            "const": "not_found"
+          }
+        }
+      },
+      "MethodNotAllowed": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ErrorObject"
+          }
+        ],
+        "properties": {
+          "error": {
+            "const": "method_not_allowed"
+          }
+        }
+      },
+      "BodyNotAllowed": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ErrorObject"
+          }
+        ],
+        "properties": {
+          "error": {
+            "const": "body_not_allowed"
+          }
+        }
+      },
+      "BodyTooLarge": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ErrorObject"
+          }
+        ],
+        "properties": {
+          "error": {
+            "const": "body_too_large"
+          }
+        }
+      },
+      "JsonRequired": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ErrorObject"
+          }
+        ],
+        "properties": {
+          "error": {
+            "const": "json_required"
+          }
+        }
+      },
+      "CatalogReadFailed": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ErrorObject"
+          }
+        ],
+        "properties": {
+          "error": {
+            "const": "catalog_read_failed"
+          }
+        }
+      },
+      "DiscoveryStoreError": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ErrorObject"
+          }
+        ],
+        "properties": {
+          "error": {
+            "const": "discovery_store_error"
+          }
+        }
+      },
+      "RefreshBusy": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ErrorObject"
+          }
+        ],
+        "properties": {
+          "error": {
+            "const": "refresh_busy"
+          }
+        }
+      },
+      "CompareRejected": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ErrorObject"
+          }
+        ],
+        "properties": {
+          "error": {
+            "enum": [
+              "invalid_request",
+              "too_many_profiles"
+            ]
+          }
+        }
+      },
+      "DiscoveryScope": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "engineId",
+          "connectorId",
+          "engineVersion",
+          "protocolVersion",
+          "providerId",
+          "modelId",
+          "profileId",
+          "accountRef",
+          "consumerRef",
+          "workspaceRef",
+          "sessionRef",
+          "fingerprint"
+        ],
+        "properties": {
+          "engineId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "connectorId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "engineVersion": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "protocolVersion": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "providerId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "modelId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "profileId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "accountRef": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "consumerRef": {
+            "type": "string",
+            "minLength": 1
+          },
+          "workspaceRef": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sessionRef": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fingerprint": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "DiscoverySource": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "adapterId",
+          "scope",
+          "refreshing"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "adapterId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "scope": {
+            "$ref": "#/components/schemas/DiscoveryScope"
+          },
+          "refreshing": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Observation": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "profile",
+          "resources",
+          "conflicts",
+          "snapshotIds",
+          "staleOrSuperseded"
+        ],
+        "properties": {
+          "profile": {
+            "type": "object"
+          },
+          "resources": {
+            "type": "array"
+          },
+          "conflicts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "snapshotIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          "staleOrSuperseded": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        }
+      },
+      "RefreshOk": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "snapshotId"
+        ],
+        "properties": {
+          "status": {
+            "const": "ok"
+          },
+          "snapshotId": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      },
+      "RefreshFailed": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "snapshotId"
+        ],
+        "properties": {
+          "status": {
+            "enum": [
+              "error",
+              "timeout"
+            ]
+          },
+          "snapshotId": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      },
+      "MatchScope": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "consumerRef",
+          "workspaceRef"
+        ],
+        "properties": {
+          "consumerRef": {
+            "type": "string",
+            "minLength": 1
+          },
+          "workspaceRef": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "accountRef": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sessionRef": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "CompareRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "scope"
+        ],
+        "properties": {
+          "scope": {
+            "$ref": "#/components/schemas/MatchScope"
+          },
+          "capabilityIds": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "profileIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "allowEmulated": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SearchRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "scope",
+          "required"
+        ],
+        "properties": {
+          "scope": {
+            "$ref": "#/components/schemas/MatchScope"
+          },
+          "required": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "preferred": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "profileIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "allowEmulated": {
+            "type": "boolean"
+          },
+          "resources": {
+            "type": "array"
+          },
+          "limits": {
+            "type": "object"
+          }
+        }
+      },
+      "CapabilityMatrix": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schemaVersion",
+          "asOf",
+          "columns",
+          "rows"
+        ],
+        "properties": {
+          "schemaVersion": {
+            "const": "capability-matrix/v1"
+          },
+          "asOf": {
+            "type": "string",
+            "minLength": 1
+          },
+          "columns": {
+            "type": "array"
+          },
+          "rows": {
+            "type": "array"
+          }
+        }
+      },
+      "CompatibilitySearch": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schemaVersion",
+          "asOf",
+          "results"
+        ],
+        "properties": {
+          "schemaVersion": {
+            "const": "compatibility-search/v1"
+          },
+          "asOf": {
+            "type": "string",
+            "minLength": 1
+          },
+          "results": {
+            "type": "array"
+          }
+        }
+      }
+    }
+  }
+}

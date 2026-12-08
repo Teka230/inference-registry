@@ -53,7 +53,7 @@ The example is excluded. It is not a measurement of a real engine. The matcher n
 | GET | `/v1/profiles/{id}` | A specific profile |
 | POST | `/v1/match` | Required and preferred capability matching |
 
-See [architecture](docs/ARCHITECTURE.md), [roadmap](docs/ROADMAP.md), [consumer SDK](docs/CONSUMER-SDK.md), [API contract](docs/openapi.json) and [contribution guide](CONTRIBUTING.md).
+See [architecture](docs/ARCHITECTURE.md), [roadmap](docs/ROADMAP.md), [consumer SDK](docs/CONSUMER-SDK.md), [read-only API contract](docs/openapi.json), [catalog contract](docs/catalog.openapi.json) and [contribution guide](CONTRIBUTING.md).
 
 ## Security and maturity
 

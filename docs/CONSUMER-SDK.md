@@ -10,7 +10,7 @@ the host binding is added by the client. Profiles, sources and comparison column
 binding are omitted or refused. A missing profile and an out-of-scope profile both return null.
 
 Catalog search and comparison validate the request locally, then require the response
-`schemaVersion`. Taxonomy bytes must match the copy shipped with this client. A passive
+`schemaVersion`. Those HTTP shapes are documented in docs/catalog.openapi.json. Taxonomy bytes must match the copy shipped with this client. A passive
 observation that carries authorization or a qualification other than `untested` is rejected.
 Eligibility remains the registry matcher's advisory result. A candidate is not an offer.
 The execution host must revalidate permissions and availability before it runs anything.
