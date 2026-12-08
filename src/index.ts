@@ -12,3 +12,4 @@ export { resolveSnapshots } from './resolve-snapshots.ts';
 export { compareCatalog, trustedEntry, discoveryEntry, type CatalogEntry } from './capability-matrix.ts';
 export { searchCatalog } from './compatibility-search.ts';
 export { createDiscoveryApi, type DiscoverySource } from './discovery-api.ts';
+export { createRegistryConsumer, type ConsumerScope, type RegistryConsumer } from './consumer.ts';

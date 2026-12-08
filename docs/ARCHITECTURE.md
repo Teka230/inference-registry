@@ -7,9 +7,9 @@ The registry describes concrete inference access paths. One profile represents a
 ## Data model
 
 - Capability definition: stable identifier, scope, priority, qualification criterion. P0 means early consumer importance, not mandatory engine support.
-- Observation: dated source fact at a specific scope; a historical observation store is planned.
+- Observation: dated source fact at a specific scope. Passive snapshots can be appended in the local SQLite store; that store is not an authenticated history.
 - Effective profile: resolved state, constraints and evidence references. Alpha loads an already-resolved profile rather than reconciling multiple observations.
-- Resource inventory: models, agents, tools, skills, MCP servers, plugins, apps, commands and profiles. An empty complete inventory is different from an unknown, partial, erroneous or unauthorized inventory. Resource descriptors are planned.
+- Resource inventory: models, agents, tools, skills, MCP servers, plugins, apps, commands and profiles. An empty complete inventory is different from an unknown, partial, erroneous or unauthorized inventory. Passive resource descriptors are claims about listed refs, not proof that a resource can be selected or invoked.
 
 The five dimensions are model, provider/access, harness, transport and profile/context. Capabilities are independent of actual resource names. An agent being listed does not establish that it can be selected or invoked. Native support differs from adapter emulation; an emulation must not silently widen permissions or change semantics.
 
@@ -21,7 +21,7 @@ The provided structural JSON Schema and closed handwritten validator are separat
 
 ## API and implementation
 
-A pure local registry core supplies profile reads and matching. The HTTP service is a thin read-only wrapper over that core. No profile writes, tool calls, remote URLs, model calls, prompt execution, credential handling or process spawning are included. The local input file must contain only sanitized metadata. A future adapter SDK will report passive observations and explicit discovery errors; active probes will be separate and opt-in.
+A pure local registry core supplies profile reads and matching. The default HTTP service is a thin read-only wrapper over that core. No profile writes, tool calls, remote URLs, model calls, prompt execution, credential handling or process spawning are included. The local input file must contain only sanitized metadata. Passive adapters report observations and explicit discovery errors. They do not authorize or qualify. Active probes stay separate and opt-in. The read-only consumer binds one scope and does not refresh discovery.
 
 ## External references (design only)
 

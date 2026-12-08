@@ -18,6 +18,7 @@ after a deadline if it ignores cancellation.
 
 The original read-only API is unchanged; the discovery server is not yet a standalone
 CLI or a combined production service. Resolved profiles are not qualified offers.
+The scoped read-only consumer in CONSUMER-SDK.md can read this server and does not refresh.
 Per-application authorization, adapter metadata enrichment, OpenAPI integration and
 cross-process refresh coordination remain future work.
 
